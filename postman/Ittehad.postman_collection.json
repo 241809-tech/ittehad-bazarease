@@ -1,0 +1,770 @@
+{
+  "info": {
+    "name": "ITTEHAD BAZAAREASE | CS-301L",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Check database",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health",
+        "header": []
+      }
+    },
+    {
+      "name": "Sign in",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"owner@example.test\",\n  \"password\": \"{{password}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if(pm.response.code < 300) { pm.environment.set(\"jwt\", pm.response.json().access_token); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Inspect active session",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/auth/me",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "List staff",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/staff",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Create worker",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/staff",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Sales assistant\",\n  \"email\": \"assistant@example.test\",\n  \"password\": \"change-before-use\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Edit or deactivate worker",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/staff/{{id}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"active\": false\n}"
+        }
+      }
+    },
+    {
+      "name": "List categories",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/categories",
+        "header": []
+      }
+    },
+    {
+      "name": "Create category",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/categories",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Silk\",\n  \"description\": \"Festive designs\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Rename category",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/categories/{{id}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Printed silk\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Delete unused category",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/categories/{{id}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Browse the catalogue",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/products",
+        "header": []
+      }
+    },
+    {
+      "name": "Read a variant",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/products/{{id}}",
+        "header": []
+      }
+    },
+    {
+      "name": "Create a variant with stock and QR",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/products",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Printed Lawn\",\n  \"category_id\": 1,\n  \"design_code\": \"IF-2080\",\n  \"sku\": \"IF-2080-M\",\n  \"description\": \"Summer collection\",\n  \"size\": \"M\",\n  \"colour\": \"Indigo\",\n  \"online_price\": 5200,\n  \"cost_price\": 3500,\n  \"bargaining_flag\": true,\n  \"opening\": 6\n}"
+        }
+      }
+    },
+    {
+      "name": "Edit or reactivate variant",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/products/{{id}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"online_price\": 5200,\n  \"active\": true\n}"
+        }
+      }
+    },
+    {
+      "name": "Archive variant",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/products/{{id}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Review stock, costs and QR values",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/inventory",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if(pm.response.code < 300) { pm.environment.set(\"qr\",pm.response.json()[0].qr_value); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Read product movements",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/inventory/{{id}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Correct stock",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/inventory/{{id}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"delta\": 3,\n  \"reason\": \"New delivery\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Upload product image",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/products/{{id}}/images",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt}}"
+          }
+        ],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "file",
+              "type": "file",
+              "src": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Replace image",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/images/{{id}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt}}"
+          }
+        ],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "file",
+              "type": "file",
+              "src": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Reorder image",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/images/{{id}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"display_order\": 1\n}"
+        }
+      }
+    },
+    {
+      "name": "Remove image",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/images/{{id}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Issue a new QR after retirement",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/products/{{id}}/qr",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Retire current QR",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/products/{{id}}/qr",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Resolve a label without selling",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/qr/{{qr}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Download printable SVG",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/products/{{id}}/label",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Get shop directions and enquiry link",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/shop",
+        "header": []
+      }
+    },
+    {
+      "name": "Confirm a cash sale",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/sales",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"request_key\": \"{{$guid}}\",\n  \"cash_received\": true,\n  \"items\": [\n    {\n      \"product_id\": 1,\n      \"quantity\": 1,\n      \"unit_price\": 4800,\n      \"qr_value\": \"{{qr}}\"\n    }\n  ]\n}"
+        }
+      }
+    },
+    {
+      "name": "Review sale history",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/sales",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "View receipt",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/sales/{{id}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Void before fulfilment",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/sales/{{id}}/void",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reason\": \"Incorrect item\",\n  \"refund_evidence\": \"Enter the refund record here\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Record counter handover",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/sales/{{id}}/handover",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Submit guest order",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/orders",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"placement_key\": \"{{$guid}}\",\n  \"name\": \"Demo Guest\",\n  \"phone\": \"03000000000\",\n  \"delivery_method\": \"Delivery\",\n  \"address\": \"Sample Street, Kot Addu\",\n  \"items\": [\n    {\n      \"product_id\": 1,\n      \"quantity\": 1,\n      \"unit_price\": 5200\n    }\n  ]\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if(pm.response.code < 300) { pm.environment.set(\"tracking\",pm.response.json().tracking_token); pm.environment.set(\"id\",pm.response.json().id); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Track guest order",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/orders/track/{{tracking}}",
+        "header": []
+      }
+    },
+    {
+      "name": "List orders",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/orders",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Review order and balance",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/orders/{{id}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Accept order and commit sale",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/orders/{{id}}/confirm",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Advance fulfilment or cancel Pending",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/orders/{{id}}/status",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"Ready\",\n  \"handover\": false\n}"
+        }
+      }
+    },
+    {
+      "name": "Correct delivery information",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/orders/{{id}}/delivery",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"address\": \"Corrected address, Kot Addu\",\n  \"delivery_notes\": \"Call on arrival\"\n}"
+        }
+      }
+    },
+    {
+      "name": "List guest contacts",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/customers",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Review order history",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/customers/{{id}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Correct or deactivate contact",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/customers/{{id}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Updated Guest\",\n  \"phone\": \"03000000000\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Record a manual attempt",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/orders/{{id}}/payments",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"method\": \"Cash\",\n  \"status\": \"Successful\",\n  \"reference\": \"{{$guid}}\",\n  \"amount\": 2400\n}"
+        }
+      }
+    },
+    {
+      "name": "Reconcile balance and payment history",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/orders/{{id}}/payments",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Check disabled provider",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/payments/sadapay",
+        "header": []
+      }
+    },
+    {
+      "name": "Review Karachi sales and stock",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/reports",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Save a period snapshot",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/reports/snapshots",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "List historical snapshots",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/reports/snapshots",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt}}"
+          }
+        ]
+      }
+    }
+  ]
+}

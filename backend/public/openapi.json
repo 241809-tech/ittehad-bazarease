@@ -1,0 +1,2645 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "ITTEHAD BAZAAREASE",
+    "version": "3.0.0",
+    "description": "Kot Addu • PKR • Sign in at /auth/login, then paste the access token into Authorize."
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "staffJWT": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Check database",
+        "description": "Public",
+        "parameters": [],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": "ok",
+                  "database": "connected"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Sign in again"
+          },
+          "403": {
+            "description": "Role denied"
+          },
+          "404": {
+            "description": "Missing record"
+          },
+          "409": {
+            "description": "Business rule conflict"
+          }
+        }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Sign in",
+        "description": "Public",
+        "parameters": [],
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string"
+                  },
+                  "password": {
+                    "type": "string",
+                    "format": "password"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "email",
+                  "password"
+                ]
+              },
+              "example": {
+                "email": "owner@example.test",
+                "password": "replace-with-local-password"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "example": {
+                  "access_token": "<JWT>",
+                  "user": {
+                    "id": 1,
+                    "name": "Demo Owner",
+                    "role": "Owner"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Sign in again"
+          },
+          "403": {
+            "description": "Role denied"
+          },
+          "404": {
+            "description": "Missing record"
+          },
+          "409": {
+            "description": "Business rule conflict"
+          }
+        }
+      }
+    },
+    "/auth/me": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Inspect active session",
+        "description": "Owner or worker",
+        "parameters": [],
+        "security": [
+          {
+            "staffJWT": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Sign in again"
+          },
+          "403": {
+            "description": "Role denied"
+          },
+          "404": {
+            "description": "Missing record"
+          },
+          "409": {
+            "description": "Business rule conflict"
+          }
+        }
+      }
+    },
+    "/staff": {
+      "get": {
+        "tags": [
+          "staff"
+        ],
+        "summary": "List staff",
+        "description": "Owner",
+        "parameters": [],
+        "security": [
+          {
+            "staffJWT": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Sign in again"
+          },
+          "403": {
+            "description": "Role denied"
+          },
+          "404": {
+            "description": "Missing record"
+          },
+          "409": {
+            "description": "Business rule conflict"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "staff"
+        ],
+        "summary": "Create worker",
+        "description": "Owner",
+        "parameters": [],
+        "security": [
+          {
+            "staffJWT": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "email": {
+                    "type": "string"
+                  },
+                  "password": {
+                    "type": "string",
+                    "format": "password"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "email",
+                  "password"
+                ]
+              },
+              "example": {
+                "name": "Sales assistant",
+                "email": "assistant@example.test",
+                "password": "change-before-use"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Sign in again"
+          },
+          "403": {
+            "description": "Role denied"
+          },
+          "404": {
+            "description": "Missing record"
+          },
+          "409": {
+            "description": "Business rule conflict"
+          }
+        }
+      }
+    },
+    "/staff/{id}": {
+      "patch": {
+        "tags": [
+          "staff"
+        ],
+        "summary": "Edit or deactivate worker",
+        "description": "Owner",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "staffJWT": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "active": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "example": {
+                "active": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Sign in again"
+          },
+          "403": {
+            "description": "Role denied"
+          },
+          "404": {
+            "description": "Missing record"
+          },
+          "409": {
+            "description": "Business rule conflict"
+          }
+        }
+      }
+    },
+    "/categories": {
+      "get": {
+        "tags": [
+          "categories"
+        ],
+        "summary": "List categories",
+        "description": "Public",
+        "parameters": [],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Sign in again"
+          },
+          "403": {
+            "description": "Role denied"
+          },
+          "404": {
+            "description": "Missing record"
+          },
+          "409": {
+            "description": "Business rule conflict"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "categories"
+        ],
+        "summary": "Create category",
+        "description": "Owner",
+        "parameters": [],
+        "security": [
+          {
+            "staffJWT": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "name"
+                ]
+              },
+              "example": {
+                "name": "Silk",
+                "description": "Festive designs"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Sign in again"
+          },
+          "403": {
+            "description": "Role denied"
+          },
+          "404": {
+            "description": "Missing record"
+          },
+          "409": {
+            "description": "Business rule conflict"
+          }
+        }
+      }
+    },
+    "/categories/{id}": {
+      "put": {
+        "tags": [
+          "categories"
+        ],
+        "summary": "Rename category",
+        "description": "Owner",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "staffJWT": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "name"
+                ]
+              },
+              "example": {
+                "name": "Printed silk"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Sign in again"
+          },
+          "403": {
+            "description": "Role denied"
+          },
+          "404": {
+            "description": "Missing record"
+          },
+          "409": {
+            "description": "Business rule conflict"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "categories"
+        ],
+        "summary": "Delete unused category",
+        "description": "Owner",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "staffJWT": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Sign in again"
+          },
+          "403": {
+            "description": "Role denied"
+          },
+          "404": {
+            "description": "Missing record"
+          },
+          "409": {
+            "description": "Business rule conflict"
+          }
+        }
+      }
+    },
+    "/products": {
+      "get": {
+        "tags": [
+          "products"
+        ],
+        "summary": "Browse the catalogue",
+        "description": "Public",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "available",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "new",
+                "price",
+                "price-desc",
+                "name"
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Sign in again"
+          },
+          "403": {
+            "description": "Role denied"
+          },
+          "404": {
+            "description": "Missing record"
+          },
+          "409": {
+            "description": "Business rule conflict"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "products"
+        ],
+        "summary": "Create a variant with stock and QR",
+        "description": "Owner",
+        "parameters": [],
+        "security": [
+          {
+            "staffJWT": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "category_id": {
+                    "type": "integer"
+                  },
+                  "design_code": {
+                    "type": "string"
+                  },
+                  "sku": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "size": {
+                    "type": "string"
+                  },
+                  "colour": {
+                    "type": "string"
+                  },
+                  "online_price": {
+                    "type": "number"
+                  },
+                  "cost_price": {
+                    "type": "number"
+                  },
+                  "bargaining_flag": {
+                    "type": "boolean"
+                  },
+                  "opening": {
+                    "type": "integer"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "category_id",
+                  "design_code",
+                  "sku",
+                  "size",
+                  "colour",
+                  "online_price",
+                  "cost_price",
+                  "bargaining_flag",
+                  "opening"
+                ]
+              },
+              "example": {
+                "name": "Printed Lawn",
+                "category_id": 1,
+                "design_code": "IF-2080",
+                "sku": "IF-2080-M",
+                "description": "Summer collection",
+                "size": "M",
+                "colour": "Indigo",
+                "online_price": 5200,
+                "cost_price": 3500,
+                "bargaining_flag": true,
+                "opening": 6
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Sign in again"
+          },
+          "403": {
+            "description": "Role denied"
+          },
+          "404": {
+            "description": "Missing record"
+          },
+          "409": {
+            "description": "Business rule conflict"
+          }
+        }
+      }
+    },
+    "/products/{id}": {
+      "get": {
+        "tags": [
+          "products"
+        ],
+        "summary": "Read a variant",
+        "description": "Public",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Sign in again"
+          },
+          "403": {
+            "description": "Role denied"
+          },
+          "404": {
+            "description": "Missing record"
+          },
+          "409": {
+            "description": "Business rule conflict"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "products"
+        ],
+        "summary": "Edit or reactivate variant",
+        "description": "Owner",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "staffJWT": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "online_price": {
+                    "type": "number"
+                  },
+                  "active": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "example": {
+                "online_price": 5200,
+                "active": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Sign in again"
+          },
+          "403": {
+            "description": "Role denied"
+          },
+          "404": {
+            "description": "Missing record"
+          },
+          "409": {
+            "description": "Business rule conflict"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "products"
+        ],
+        "summary": "Archive variant",
+        "description": "Owner",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "staffJWT": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Sign in again"
+          },
+          "403": {
+            "description": "Role denied"
+          },
+          "404": {
+            "description": "Missing record"
+          },
+          "409": {
+            "description": "Business rule conflict"
+          }
+        }
+      }
+    },
+    "/inventory": {
+      "get": {
+        "tags": [
+          "inventory"
+        ],
+        "summary": "Review stock, costs and QR values",
+        "description": "Owner",
+        "parameters": [],
+        "security": [
+          {
+            "staffJWT": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Sign in again"
+          },
+          "403": {
+            "description": "Role denied"
+          },
+          "404": {
+            "description": "Missing record"
+          },
+          "409": {
+            "description": "Business rule conflict"
+          }
+        }
+      }
+    },
+    "/inventory/{id}": {
+      "get": {
+        "tags": [
+          "inventory"
+        ],
+        "summary": "Read product movements",
+        "description": "Owner",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "staffJWT": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Sign in again"
+          },
+          "403": {
+            "description": "Role denied"
+          },
+          "404": {
+            "description": "Missing record"
+          },
+          "409": {
+            "description": "Business rule conflict"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "inventory"
+        ],
+        "summary": "Correct stock",
+        "description": "Owner",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "staffJWT": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "delta": {
+                    "type": "integer"
+                  },
+                  "reason": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "delta",
+                  "reason"
+                ]
+              },
+              "example": {
+                "delta": 3,
+                "reason": "New delivery"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Sign in again"
+          },
+          "403": {
+            "description": "Role denied"
+          },
+          "404": {
+            "description": "Missing record"
+          },
+          "409": {
+            "description": "Business rule conflict"
+          }
+        }
+      }
+    },
+    "/products/{id}/images": {
+      "post": {
+        "tags": [
+          "products"
+        ],
+        "summary": "Upload product image",
+        "description": "Owner • JPEG, PNG or WebP up to 5 MB.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "staffJWT": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                },
+                "required": [
+                  "file"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Sign in again"
+          },
+          "403": {
+            "description": "Role denied"
+          },
+          "404": {
+            "description": "Missing record"
+          },
+          "409": {
+            "description": "Business rule conflict"
+          }
+        }
+      }
+    },
+    "/images/{id}": {
+      "put": {
+        "tags": [
+          "images"
+        ],
+        "summary": "Replace image",
+        "description": "Owner • JPEG, PNG or WebP up to 5 MB.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "staffJWT": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                },
+                "required": [
+                  "file"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Sign in again"
+          },
+          "403": {
+            "description": "Role denied"
+          },
+          "404": {
+            "description": "Missing record"
+          },
+          "409": {
+            "description": "Business rule conflict"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "images"
+        ],
+        "summary": "Reorder image",
+        "description": "Owner",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "staffJWT": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "display_order": {
+                    "type": "integer"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "example": {
+                "display_order": 1
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Sign in again"
+          },
+          "403": {
+            "description": "Role denied"
+          },
+          "404": {
+            "description": "Missing record"
+          },
+          "409": {
+            "description": "Business rule conflict"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "images"
+        ],
+        "summary": "Remove image",
+        "description": "Owner",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "staffJWT": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Sign in again"
+          },
+          "403": {
+            "description": "Role denied"
+          },
+          "404": {
+            "description": "Missing record"
+          },
+          "409": {
+            "description": "Business rule conflict"
+          }
+        }
+      }
+    },
+    "/products/{id}/qr": {
+      "post": {
+        "tags": [
+          "products"
+        ],
+        "summary": "Issue a new QR after retirement",
+        "description": "Owner",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "staffJWT": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Sign in again"
+          },
+          "403": {
+            "description": "Role denied"
+          },
+          "404": {
+            "description": "Missing record"
+          },
+          "409": {
+            "description": "Business rule conflict"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "products"
+        ],
+        "summary": "Retire current QR",
+        "description": "Owner",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "staffJWT": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Sign in again"
+          },
+          "403": {
+            "description": "Role denied"
+          },
+          "404": {
+            "description": "Missing record"
+          },
+          "409": {
+            "description": "Business rule conflict"
+          }
+        }
+      }
+    },
+    "/qr/{token}": {
+      "get": {
+        "tags": [
+          "qr"
+        ],
+        "summary": "Resolve a label without selling",
+        "description": "Owner or worker",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "staffJWT": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Sign in again"
+          },
+          "403": {
+            "description": "Role denied"
+          },
+          "404": {
+            "description": "Missing record"
+          },
+          "409": {
+            "description": "Business rule conflict"
+          }
+        }
+      }
+    },
+    "/products/{id}/label": {
+      "get": {
+        "tags": [
+          "products"
+        ],
+        "summary": "Download printable SVG",
+        "description": "Owner",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "staffJWT": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Sign in again"
+          },
+          "403": {
+            "description": "Role denied"
+          },
+          "404": {
+            "description": "Missing record"
+          },
+          "409": {
+            "description": "Business rule conflict"
+          }
+        }
+      }
+    },
+    "/shop": {
+      "get": {
+        "tags": [
+          "shop"
+        ],
+        "summary": "Get shop directions and enquiry link",
+        "description": "Public",
+        "parameters": [
+          {
+            "name": "product",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Sign in again"
+          },
+          "403": {
+            "description": "Role denied"
+          },
+          "404": {
+            "description": "Missing record"
+          },
+          "409": {
+            "description": "Business rule conflict"
+          }
+        }
+      }
+    },
+    "/sales": {
+      "post": {
+        "tags": [
+          "sales"
+        ],
+        "summary": "Confirm a cash sale",
+        "description": "Owner or worker",
+        "parameters": [],
+        "security": [
+          {
+            "staffJWT": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "request_key": {
+                    "type": "string"
+                  },
+                  "cash_received": {
+                    "type": "boolean"
+                  },
+                  "items": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 50,
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "product_id": {
+                          "type": "integer"
+                        },
+                        "quantity": {
+                          "type": "integer"
+                        },
+                        "unit_price": {
+                          "type": "number"
+                        },
+                        "qr_value": {
+                          "type": "string"
+                        }
+                      },
+                      "additionalProperties": false,
+                      "required": [
+                        "product_id",
+                        "quantity",
+                        "unit_price",
+                        "qr_value"
+                      ]
+                    }
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "request_key",
+                  "cash_received",
+                  "items"
+                ]
+              },
+              "example": {
+                "request_key": "generate-new-key-001",
+                "cash_received": true,
+                "items": [
+                  {
+                    "product_id": 1,
+                    "quantity": 1,
+                    "unit_price": 4800,
+                    "qr_value": "replace-with-active-qr-from-inventory"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": 3,
+                  "status": "Confirmed",
+                  "total": "4800.00",
+                  "items": [
+                    {
+                      "product_id": 1,
+                      "unit_price": "4800.00",
+                      "quantity": 1,
+                      "remaining": 9
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Sign in again"
+          },
+          "403": {
+            "description": "Role denied"
+          },
+          "404": {
+            "description": "Missing record"
+          },
+          "409": {
+            "description": "Business rule conflict"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "sales"
+        ],
+        "summary": "Review sale history",
+        "description": "Owner",
+        "parameters": [],
+        "security": [
+          {
+            "staffJWT": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Sign in again"
+          },
+          "403": {
+            "description": "Role denied"
+          },
+          "404": {
+            "description": "Missing record"
+          },
+          "409": {
+            "description": "Business rule conflict"
+          }
+        }
+      }
+    },
+    "/sales/{id}": {
+      "get": {
+        "tags": [
+          "sales"
+        ],
+        "summary": "View receipt",
+        "description": "Owner",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "staffJWT": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Sign in again"
+          },
+          "403": {
+            "description": "Role denied"
+          },
+          "404": {
+            "description": "Missing record"
+          },
+          "409": {
+            "description": "Business rule conflict"
+          }
+        }
+      }
+    },
+    "/sales/{id}/void": {
+      "post": {
+        "tags": [
+          "sales"
+        ],
+        "summary": "Void before fulfilment",
+        "description": "Owner",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "staffJWT": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string"
+                  },
+                  "refund_evidence": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "reason"
+                ]
+              },
+              "example": {
+                "reason": "Incorrect item",
+                "refund_evidence": "Enter the refund record here"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Sign in again"
+          },
+          "403": {
+            "description": "Role denied"
+          },
+          "404": {
+            "description": "Missing record"
+          },
+          "409": {
+            "description": "Business rule conflict"
+          }
+        }
+      }
+    },
+    "/sales/{id}/handover": {
+      "post": {
+        "tags": [
+          "sales"
+        ],
+        "summary": "Record counter handover",
+        "description": "Owner or worker",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "staffJWT": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Sign in again"
+          },
+          "403": {
+            "description": "Role denied"
+          },
+          "404": {
+            "description": "Missing record"
+          },
+          "409": {
+            "description": "Business rule conflict"
+          }
+        }
+      }
+    },
+    "/orders": {
+      "post": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "Submit guest order",
+        "description": "Public",
+        "parameters": [],
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "placement_key": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "phone": {
+                    "type": "string"
+                  },
+                  "delivery_method": {
+                    "type": "string"
+                  },
+                  "address": {
+                    "type": "string"
+                  },
+                  "items": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 50,
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "product_id": {
+                          "type": "integer"
+                        },
+                        "quantity": {
+                          "type": "integer"
+                        },
+                        "unit_price": {
+                          "type": "number"
+                        }
+                      },
+                      "additionalProperties": false,
+                      "required": [
+                        "product_id",
+                        "quantity",
+                        "unit_price"
+                      ]
+                    }
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "placement_key",
+                  "name",
+                  "phone",
+                  "delivery_method",
+                  "items"
+                ]
+              },
+              "example": {
+                "placement_key": "generate-order-key-001",
+                "name": "Demo Guest",
+                "phone": "03000000000",
+                "delivery_method": "Delivery",
+                "address": "Sample Street, Kot Addu",
+                "items": [
+                  {
+                    "product_id": 1,
+                    "quantity": 1,
+                    "unit_price": 5200
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": 3,
+                  "status": "Pending",
+                  "total": "5200.00",
+                  "tracking_token": "<private token>"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Sign in again"
+          },
+          "403": {
+            "description": "Role denied"
+          },
+          "404": {
+            "description": "Missing record"
+          },
+          "409": {
+            "description": "Business rule conflict"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "List orders",
+        "description": "Owner",
+        "parameters": [],
+        "security": [
+          {
+            "staffJWT": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Sign in again"
+          },
+          "403": {
+            "description": "Role denied"
+          },
+          "404": {
+            "description": "Missing record"
+          },
+          "409": {
+            "description": "Business rule conflict"
+          }
+        }
+      }
+    },
+    "/orders/track/{token}": {
+      "get": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "Track guest order",
+        "description": "Public",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Sign in again"
+          },
+          "403": {
+            "description": "Role denied"
+          },
+          "404": {
+            "description": "Missing record"
+          },
+          "409": {
+            "description": "Business rule conflict"
+          }
+        }
+      }
+    },
+    "/orders/{id}": {
+      "get": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "Review order and balance",
+        "description": "Owner",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "staffJWT": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Sign in again"
+          },
+          "403": {
+            "description": "Role denied"
+          },
+          "404": {
+            "description": "Missing record"
+          },
+          "409": {
+            "description": "Business rule conflict"
+          }
+        }
+      }
+    },
+    "/orders/{id}/confirm": {
+      "post": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "Accept order and commit sale",
+        "description": "Owner",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "staffJWT": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Sign in again"
+          },
+          "403": {
+            "description": "Role denied"
+          },
+          "404": {
+            "description": "Missing record"
+          },
+          "409": {
+            "description": "Business rule conflict"
+          }
+        }
+      }
+    },
+    "/orders/{id}/status": {
+      "post": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "Advance fulfilment or cancel Pending",
+        "description": "Owner",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "staffJWT": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string"
+                  },
+                  "handover": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "status"
+                ]
+              },
+              "example": {
+                "status": "Ready",
+                "handover": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Sign in again"
+          },
+          "403": {
+            "description": "Role denied"
+          },
+          "404": {
+            "description": "Missing record"
+          },
+          "409": {
+            "description": "Business rule conflict"
+          }
+        }
+      }
+    },
+    "/orders/{id}/delivery": {
+      "patch": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "Correct delivery information",
+        "description": "Owner",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "staffJWT": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "address": {
+                    "type": "string"
+                  },
+                  "delivery_notes": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "example": {
+                "address": "Corrected address, Kot Addu",
+                "delivery_notes": "Call on arrival"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Sign in again"
+          },
+          "403": {
+            "description": "Role denied"
+          },
+          "404": {
+            "description": "Missing record"
+          },
+          "409": {
+            "description": "Business rule conflict"
+          }
+        }
+      }
+    },
+    "/customers": {
+      "get": {
+        "tags": [
+          "customers"
+        ],
+        "summary": "List guest contacts",
+        "description": "Owner",
+        "parameters": [],
+        "security": [
+          {
+            "staffJWT": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Sign in again"
+          },
+          "403": {
+            "description": "Role denied"
+          },
+          "404": {
+            "description": "Missing record"
+          },
+          "409": {
+            "description": "Business rule conflict"
+          }
+        }
+      }
+    },
+    "/customers/{id}": {
+      "get": {
+        "tags": [
+          "customers"
+        ],
+        "summary": "Review order history",
+        "description": "Owner",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "staffJWT": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Sign in again"
+          },
+          "403": {
+            "description": "Role denied"
+          },
+          "404": {
+            "description": "Missing record"
+          },
+          "409": {
+            "description": "Business rule conflict"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "customers"
+        ],
+        "summary": "Correct or deactivate contact",
+        "description": "Owner",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "staffJWT": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "phone": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "example": {
+                "name": "Updated Guest",
+                "phone": "03000000000"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Sign in again"
+          },
+          "403": {
+            "description": "Role denied"
+          },
+          "404": {
+            "description": "Missing record"
+          },
+          "409": {
+            "description": "Business rule conflict"
+          }
+        }
+      }
+    },
+    "/orders/{id}/payments": {
+      "post": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "Record a manual attempt",
+        "description": "Owner",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "staffJWT": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "method": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string"
+                  },
+                  "reference": {
+                    "type": "string"
+                  },
+                  "amount": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "method",
+                  "status",
+                  "reference",
+                  "amount"
+                ]
+              },
+              "example": {
+                "method": "Cash",
+                "status": "Successful",
+                "reference": "unique-receipt-001",
+                "amount": 2400
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Sign in again"
+          },
+          "403": {
+            "description": "Role denied"
+          },
+          "404": {
+            "description": "Missing record"
+          },
+          "409": {
+            "description": "Business rule conflict"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "Reconcile balance and payment history",
+        "description": "Owner",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "staffJWT": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Sign in again"
+          },
+          "403": {
+            "description": "Role denied"
+          },
+          "404": {
+            "description": "Missing record"
+          },
+          "409": {
+            "description": "Business rule conflict"
+          }
+        }
+      }
+    },
+    "/payments/sadapay": {
+      "post": {
+        "tags": [
+          "payments"
+        ],
+        "summary": "Check disabled provider",
+        "description": "Public",
+        "parameters": [],
+        "security": [],
+        "responses": {
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Sign in again"
+          },
+          "403": {
+            "description": "Role denied"
+          },
+          "404": {
+            "description": "Missing record"
+          },
+          "409": {
+            "description": "Business rule conflict"
+          },
+          "503": {
+            "description": "Live payments disabled"
+          }
+        }
+      }
+    },
+    "/reports": {
+      "get": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "Review Karachi sales and stock",
+        "description": "Owner",
+        "parameters": [
+          {
+            "name": "period",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "daily",
+                "weekly",
+                "monthly"
+              ]
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "security": [
+          {
+            "staffJWT": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "example": {
+                  "total_sales": "12000.00",
+                  "estimated_profit": "3550.00",
+                  "units_sold": 3
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Sign in again"
+          },
+          "403": {
+            "description": "Role denied"
+          },
+          "404": {
+            "description": "Missing record"
+          },
+          "409": {
+            "description": "Business rule conflict"
+          }
+        }
+      }
+    },
+    "/reports/snapshots": {
+      "post": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "Save a period snapshot",
+        "description": "Owner",
+        "parameters": [
+          {
+            "name": "period",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "daily",
+                "weekly",
+                "monthly"
+              ]
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "security": [
+          {
+            "staffJWT": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Sign in again"
+          },
+          "403": {
+            "description": "Role denied"
+          },
+          "404": {
+            "description": "Missing record"
+          },
+          "409": {
+            "description": "Business rule conflict"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "List historical snapshots",
+        "description": "Owner",
+        "parameters": [],
+        "security": [
+          {
+            "staffJWT": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Sign in again"
+          },
+          "403": {
+            "description": "Role denied"
+          },
+          "404": {
+            "description": "Missing record"
+          },
+          "409": {
+            "description": "Business rule conflict"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ITTEHAD BAZAAREASE | API</title>
+<style>body{margin:0;font:16px system-ui;background:#fafafa}header{background:#171716;color:white;border-top:6px solid #ffd333;padding:20px 5%}header a{color:#ffd333;margin-left:16px}main{padding:20px 5%}li{padding:6px}</style></head>
+<body><header><b>ITTEHAD BAZAAREASE</b> &nbsp; / &nbsp; API 3.0 <a href="/docs/openapi.json">OpenAPI JSON</a> <a href="/health">Health</a></header>
+<main id="api">Loading API reference…</main>
+<script>
+async function init(){
+  const spec=await (await fetch('/docs/openapi.json')).json()
+  const root=document.querySelector('main')
+  root.innerHTML='<h1>API reference</h1><p>Interactive Swagger requires the server packages or internet access. Use the Postman collection offline.</p>'
+  for(const [path,ops] of Object.entries(spec.paths))for(const [method,op] of Object.entries(ops)){
+    const p=document.createElement('p')
+    p.textContent=method.toUpperCase()+' '+path+' — '+op.summary+' ('+op.description+')'
+    root.append(p)
+  }
+  const local=(await fetch('/swagger/swagger-ui.css',{method:'HEAD'})).ok
+  const base=local?'/swagger/':'https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.20.1/'
+  const style=document.createElement('link')
+  style.href=base+'swagger-ui.css'
+  style.rel='stylesheet'
+  document.head.append(style)
+  const script=document.createElement('script')
+  script.src=base+'swagger-ui-bundle.js'
+  script.onload=()=>SwaggerUIBundle({spec,dom_id:'#api',validatorUrl:null,deepLinking:true,docExpansion:'list'})
+  document.head.append(script)
+}
+init()
+</script></body></html>
