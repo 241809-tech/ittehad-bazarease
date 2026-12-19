@@ -1,0 +1,10 @@
+{
+  "name": "ittehad-postgres",
+  "private": true,
+  "version": "1.0.0",
+  "dependencies": {
+    "typeorm": "0.3.28",
+    "pg": "8.16.3",
+    "swagger-ui-dist": "5.20.1"
+  }
+}
