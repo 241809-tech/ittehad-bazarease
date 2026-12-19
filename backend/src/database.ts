@@ -22,6 +22,13 @@ export class Sql {
   }
 }
 
+function server(client:any) {
+  return new Sql(async (q,a=[])=>{
+    const result=await client.query(q,a)
+    return Array.isArray(result?.[0]) && typeof result[1]==='number' ? result[0] : result
+  })
+}
+
 function local(client:any) {
   return new Sql(async (q,a=[]) => (await client.query(q,a)).rows)
 }
@@ -35,7 +42,7 @@ export class Database implements OnModuleDestroy {
     if(process.env.DATABASE_URL) {
       this.source=await require('../server/postgres.cjs')(process.env.DATABASE_URL)
       if(migrate) await this.source.runMigrations()
-      this.sql=new Sql((q,a)=>this.source.query(q,a))
+      this.sql=server(this.source)
     } else {
       if(process.env.DB_MODE!=='embedded' || process.env.NODE_ENV==='production')
         throw Error('Configure DATABASE_URL or run npm run setup for a local demo.')
@@ -60,7 +67,7 @@ export class Database implements OnModuleDestroy {
   }
   async tx<T>(fn:(sql:Sql)=>Promise<T>):Promise<T> {
     if(this.pg) return this.pg.transaction(t=>fn(local(t)))
-    return this.source.transaction((em:any)=>fn(new Sql((q,a)=>em.query(q,a))))
+    return this.source.transaction((em:any)=>fn(server(em)))
   }
   async onModuleDestroy() {
     if(this.pg) await this.pg.close()

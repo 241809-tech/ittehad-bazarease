@@ -43,7 +43,7 @@ export class SadaPayAdapter {
 async function locked(tx:Sql,id:number) {
   return found(await tx.one('select * from orders where id=$1 for update',[id]))
 }
-function placement(order:Row){
+function placement(order:Row):Row {
   return {...pick(order,'id status delivery_method total tracking_token'),notice:'Placement does not reserve stock. Wait for owner confirmation. Delivery charges are separate.'}
 }
 
