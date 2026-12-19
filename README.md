@@ -51,4 +51,4 @@ This path runs the same SQL on persistent embedded PostgreSQL via PGlite. Use a 
 
 The API exposes 48 operations. Guest checkout, staff permissions, product photos, printable labels, manual payments, reconciliation and reporting are implemented. The React interface, merchant approval and production hosting are separate milestones. SadaPay is disabled. WhatsApp needs a configured shop number. Demo data and test credentials are for development only.
 
-[API reference](docs/API_DOCUMENTATION.md) · [Demo](docs/DEMO_GUIDE.md) · [Database](docs/DATABASE_GUIDE.md) · [Tests](docs/TEST_REPORT.md) · [Requirements](docs/REQUIREMENTS_TRACEABILITY.md) · [Jira](docs/JIRA_TASK_SUMMARY.md) · [Git workflow](docs/GITHUB_WORKFLOW.md)
+[API reference](docs/API_DOCUMENTATION.md) · [Demo](docs/DEMO_GUIDE.md) · [Database](docs/DATABASE_GUIDE.md) · [Tests](docs/TEST_REPORT.md) · [Requirements](docs/REQUIREMENTS_TRACEABILITY.md) · [Git workflow](docs/GITHUB_WORKFLOW.md)
