@@ -32,3 +32,35 @@ jobs:
       - run: npm test
         env:
           TEST_DATABASE_URL: postgres://retail:${{ github.run_id }}-temporary@127.0.0.1:5432/ittehad_bazaarease_test
+
+      - run: node test/load.cjs
+        env:
+          TEST_DATABASE_URL: postgres://retail:${{ github.run_id }}-temporary@127.0.0.1:5432/ittehad_bazaarease_test
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: cd backend && node scripts/setup.cjs
+      - name: Start API, verify database persistence, and restore backup
+        run: |
+          set -eu
+          dc() { docker compose --env-file backend/.env "$@"; }
+          dc up --build --wait --wait-timeout 180
+          curl -fsS http://localhost:3000/health
+          node backend/scripts/smoke.cjs
+          dc exec -T db pg_dump -U retail -Fc ittehad_bazaarease > "$RUNNER_TEMP/shop.dump"
+          dc exec -T db createdb -U retail restored
+          dc exec -T db pg_restore --exit-on-error -U retail -d restored < "$RUNNER_TEMP/shop.dump"
+          dc exec -T db psql -U retail -d restored -Atc 'select count(*) from products' | grep -x 4
+          dc exec -T api tar czf - -C /app/uploads . > "$RUNNER_TEMP/images.tgz"
+          mkdir "$RUNNER_TEMP/restored"
+          tar xzf "$RUNNER_TEMP/images.tgz" -C "$RUNNER_TEMP/restored"
+          test -n "$(ls -A "$RUNNER_TEMP/restored")"
+          dc down
+          dc up --wait --wait-timeout 180
+          curl -fsS http://localhost:3000/products | node -e "let p=JSON.parse(require('fs').readFileSync(0)); if(p.length!==4||!p.some(x=>x.images.length)) process.exit(1)"
+          dc down

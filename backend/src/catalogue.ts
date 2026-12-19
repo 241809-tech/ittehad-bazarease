@@ -116,7 +116,7 @@ class CatalogueController{
     return this.db.sql.query(view+` where p.active and ($1::bigint is null or category_id=$1)
       and concat_ws(' ',p.name,p.sku,p.design_code,p.colour,p.size) ilike $2
       and ($3::boolean is null or (quantity>0)=$3) order by `+sort+',p.id desc limit $4 offset $5',
-      [d.category??null,'%'+(d.q||'')+'%',d.available??null,d.limit,(d.page-1)*d.limit])
+      [d.category??null,'%'+(d.q||'')+'%',d.available===undefined?null:d.available==='true',d.limit,(d.page-1)*d.limit])
   }
   @Public() @Get('products/:id') async detail(@Id() id:number){return found(await this.db.sql.one(view+' where p.active and p.id=$1',[id]))}
   @Post('products') create(@Body() d:Variant,@Req() req:any){return this.service.create(d,req.user)}
