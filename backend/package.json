@@ -12,7 +12,9 @@
     "test": "npm run build && jest --runInBand --testTimeout=50000",
     "server:install": "npm install --prefix server --no-audit",
     "setup": "node scripts/setup.cjs",
-    "demo": "npm run migration:run && npm run seed && npm start"
+    "demo": "npm run migration:run && npm run seed && npm start",
+    "format:check": "node scripts/format.cjs",
+    "format": "node scripts/format.cjs --write"
   },
   "dependencies": {
     "@electric-sql/pglite": "0.3.14",
