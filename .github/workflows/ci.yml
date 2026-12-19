@@ -1,0 +1,34 @@
+name: Retail API
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  postgres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      pg:
+        image: postgres:17
+        env:
+          POSTGRES_DB: ittehad_bazaarease_test
+          POSTGRES_USER: retail
+          POSTGRES_PASSWORD: ${{ github.run_id }}-temporary
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U retail -d ittehad_bazaarease_test"
+          --health-interval 5s --health-timeout 4s --health-retries 12
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run server:install
+      - run: npm run lint
+      - run: npm test
+        env:
+          TEST_DATABASE_URL: postgres://retail:${{ github.run_id }}-temporary@127.0.0.1:5432/ittehad_bazaarease_test
