@@ -247,7 +247,7 @@ test('Karachi midnight uses half-open boundaries and empty dates yield zero',asy
 test('all mounted API operations match both Swagger and Postman',async()=>{
   const {paths}=(await get('docs/openapi.json').expect(200)).body
   const documented=Object.entries(paths).flatMap(([path,ops])=>Object.keys(ops).map(m=>m.toUpperCase()+' '+path))
-  const postman=require('../../postman/Ittehad.postman_collection.json').item.map(({request})=>{
+  const postman=JSON.parse(require('node:fs').readFileSync(require('node:path').resolve(__dirname,'../../postman/Ittehad.postman_collection.json'),'utf8')).item.map(({request})=>{
     const path=request.url.replace('{{baseUrl}}','').replace('{{id}}','{id}')
       .replace('{{qr}}','{token}').replace('{{tracking}}','{token}')
     return request.method+' '+path
