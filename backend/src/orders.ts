@@ -32,7 +32,8 @@ class Transition {
 export class Payment {
   @IsIn(['Cash', 'Manual']) method!: string
   @IsIn(['Successful', 'Failed']) status!: string
-  @TextField(128) reference!: string
+  @Optional() @TextField(128) reference?: string
+  @Optional() @Matches(/^[a-zA-Z0-9_-]{16,100}$/) request_key?: string
   @Price() @Min(0.01) amount!: number
 }
 @Injectable()
@@ -101,14 +102,18 @@ export class PaymentService {
   async record(id: number, d: Payment, user: Row) {
     return this.db.tx(async tx => {
       const order = await locked(tx, id)
-      const prior = await tx.one('select * from payments where reference=$1', [d.reference])
+      valid(!!d.reference || !!d.request_key, 'Supply a receipt reference or a unique request_key')
+      const reference = d.reference?.trim() ?? null
+      const requestKey = d.request_key ?? null
+      const prior = await tx.one('select * from payments where reference=$1 or request_key=$2', [reference, requestKey])
       if (prior) {
-        check(Number(prior.order_id) === id && prior.method === d.method && Number(prior.amount) === d.amount && prior.status === d.status, 'Conflicting payment reference')
+        check(prior.reference === reference && prior.request_key === requestKey &&
+          Number(prior.order_id) === id && prior.method === d.method && Number(prior.amount) === d.amount && prior.status === d.status, 'Conflicting payment reference')
         return prior
       }
       check(['Confirmed', 'Ready', 'Dispatched'].includes(order.status), 'Order cannot take payments')
       check(Number((await balance(tx, order.id)).outstanding) >= d.amount, 'Payment exceeds outstanding amount')
-      return tx.insert('payments', { order_id: id, user_id: user.id, ...pick(d, 'amount method status reference') })
+      return tx.insert('payments', { order_id: id, user_id: user.id, reference, request_key: requestKey, ...pick(d, 'amount method status') })
     })
   }
 }
@@ -145,7 +150,14 @@ class OrderController {
   @Get('customers') customers() { return this.db.sql.query('select * from customers order by id desc') }
   @Get('customers/:id') history(@Id() id: number) { return this.db.sql.query('select * from orders where customer_id=$1 order by id desc', [id]) }
   @Patch('customers/:id') async contact(@Id() id: number, @Body() d: Contact) {
-    return found(await this.db.sql.update('customers', String(id), pick(d, 'name phone address active')))
+    return this.db.tx(async tx => {
+      found(await tx.one('select id from customers where id=$1 for update', [id]))
+      const orders = await tx.query('select status from orders where customer_id=$1 order by id for update', [id])
+      if (d.name !== undefined || d.phone !== undefined || d.address !== undefined) {
+        check(!orders.length || orders.some(o => ['Pending', 'Confirmed', 'Ready'].includes(o.status)), 'Contact details are locked after fulfilment or cancellation')
+      }
+      return tx.update('customers', String(id), pick(d, 'name phone address active'))
+    })
   }
   @Post('orders/:id/payments') pay(@Id() id: number, @Body() d: Payment, @Req() req: any) { return this.payments.record(id, d, req.user) }
   @Get('orders/:id/payments') async historyPayments(@Id() id: number) {

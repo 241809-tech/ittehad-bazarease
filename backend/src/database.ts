@@ -57,9 +57,10 @@ export class Database implements OnModuleDestroy {
       this.sql = local(this.pg)
       if (migrate) await this.pg.transaction(async t => {
         await t.exec('create table if not exists schema_version(version integer primary key)')
-        if (!(await t.query('select 1 from schema_version where version=1')).rows.length) {
-          await t.exec(readFileSync('migrations/001.sql', 'utf8'))
-          await t.exec('insert into schema_version values(1)')
+        for (const version of [1, 2]) {
+          if ((await t.query('select 1 from schema_version where version=$1', [version])).rows.length) continue
+          await t.exec(readFileSync('migrations/' + String(version).padStart(3, '0') + '.sql', 'utf8'))
+          await t.query('insert into schema_version values($1)', [version])
         }
       })
     }

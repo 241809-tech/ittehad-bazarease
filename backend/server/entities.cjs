@@ -88,7 +88,8 @@ module.exports = [
     method: {type:"text"},
     status: {type:"text"},
     amount: {type:"numeric",precision:12,scale:2},
-    reference: {type:"text"},
+    reference: {type:"text",nullable:true,unique:true},
+    request_key: {type:"text",nullable:true,unique:true},
     refund_evidence: {type:"text",nullable:true},
     created_at: {type:"timestamptz"}
   }}),

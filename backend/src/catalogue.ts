@@ -158,6 +158,7 @@ class CatalogueController {
   @Public() @Get('shop') async shop(@Query('product') id?: string) {
     const address = 'Dhoom Chowk, Kot Addu, Punjab, Pakistan'
     const phone = process.env.SHOP_WHATSAPP || ''
+    valid(id === undefined || (typeof id === 'string' && /^[1-9]\d*$/.test(id) && Number.isSafeInteger(Number(id))), 'Invalid product identifier')
     const item = id ? await this.detail(Number(id)) : null
     const question = 'Please tell me more about ' + (item ? item.name + ' (' + item.sku + ')' : 'your new designs')
     return {

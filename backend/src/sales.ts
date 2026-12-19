@@ -21,17 +21,30 @@ export function sortLines<T extends Line>(lines: T[]) {
   return [...lines].sort((a, b) => a.product_id - b.product_id)
 }
 export async function balance(tx: Sql, id: string) {
-  return tx.one(`select total, paid, total-paid as outstanding, paid>=total as covered from orders
-    cross join lateral (select coalesce(sum(amount),0) paid from payments
-    where order_id=orders.id and status='Successful') as p where orders.id=$1`, [id])
+  return tx.one(`select total, paid, refunded,
+    case when status in ('Pending','Cancelled') then 0 else total-paid end as outstanding,
+    status not in ('Pending','Cancelled') and paid>=total as covered,
+    case when status='Cancelled' and refunded>0 then 'Refunded'
+         when status in ('Pending','Cancelled') then 'NotDue'
+         when paid>=total then 'Paid' when paid>0 then 'Partial' else 'Unpaid' end as payment_status
+    from orders
+    cross join lateral (select coalesce(sum(amount) filter(where status='Successful'),0) paid,
+    coalesce(sum(amount) filter(where status='Refunded'),0) refunded
+    from payments where order_id=orders.id) as p where orders.id=$1`, [id])
 }
 @Injectable()
 export class SalesService {
   constructor(private db: Database) { }
   async receipt(tx: Sql, sale: Row) {
     const items = await tx.query('select product_id,sku,name,quantity,unit_price,remaining from sale_items where sale_id=$1 order by product_id', [sale.id])
+    const payment = sale.order_id ? await balance(tx, sale.order_id) : {
+      payment_status: sale.status === 'Confirmed' ? 'Paid' : 'Refunded',
+      paid: sale.status === 'Confirmed' ? sale.total : '0.00',
+      refunded: sale.status === 'Voided' ? sale.total : '0.00',
+      outstanding: '0.00', covered: sale.status === 'Confirmed'
+    }
     return {
-      id: sale.id, status: sale.status, order_id: sale.order_id, worker_id: sale.worker_id, total: sale.total,
+      payment, id: sale.id, status: sale.status, order_id: sale.order_id, worker_id: sale.worker_id, total: sale.total,
       sold_at: sale.sold_at, fulfilled_at: sale.fulfilled_at, currency: 'PKR', items
     }
   }

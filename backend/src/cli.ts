@@ -9,6 +9,11 @@ import { token, valid } from './common'
 async function seed(db: Database) {
   if (process.env.NODE_ENV === 'production') throw Error('Demo seed disabled in production')
   const sql = db.sql
+  // Once the demonstration is installed, respect subsequent owner edits, even SKU changes.
+  const sample = await sql.one(`select exists(select 1 from sales where request_key='counter:demo-sale-00000001')
+    and exists(select 1 from orders where placement_key='demo-order-Delivery-01')
+    and exists(select 1 from orders o join payments p on p.order_id=o.id where o.placement_key='demo-order-Pickup-01') as complete`)
+  if (sample.complete) return
   for (const role of ['Owner', 'Worker']) {
     const password = process.env[role.toUpperCase() + '_PASSWORD'] || ''
     valid(password.length >= 12 && Buffer.byteLength(password) <= 72, 'Set development passwords in .env')

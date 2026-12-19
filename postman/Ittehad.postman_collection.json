@@ -702,8 +702,9 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"method\": \"Cash\",\n  \"status\": \"Successful\",\n  \"reference\": \"{{$guid}}\",\n  \"amount\": 2400\n}"
-        }
+          "raw": "{\n  \"method\": \"Cash\",\n  \"status\": \"Successful\",\n  \"request_key\": \"{{$guid}}\",\n  \"amount\": 2400\n}"
+        },
+        "description": "Provide a unique receipt reference or send request_key instead. Reuse the same identifier when retrying. The API reports NotDue, Unpaid, Partial, Paid or Refunded."
       }
     },
     {

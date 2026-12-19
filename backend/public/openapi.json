@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "ITTEHAD BAZAAREASE",
-    "version": "3.0.0",
+    "version": "3.0.1",
     "description": "Kot Addu • PKR • Sign in at /auth/login, then paste the access token into Authorize."
   },
   "servers": [
@@ -80,7 +80,9 @@
                   },
                   "password": {
                     "type": "string",
-                    "format": "password"
+                    "format": "password",
+                    "minLength": 10,
+                    "maxLength": 72
                   }
                 },
                 "additionalProperties": false,
@@ -226,7 +228,9 @@
                   },
                   "password": {
                     "type": "string",
-                    "format": "password"
+                    "format": "password",
+                    "minLength": 10,
+                    "maxLength": 72
                   }
                 },
                 "additionalProperties": false,
@@ -297,6 +301,15 @@
                 "properties": {
                   "active": {
                     "type": "boolean"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "password": {
+                    "type": "string",
+                    "format": "password",
+                    "minLength": 10,
+                    "maxLength": 72
                   }
                 },
                 "additionalProperties": false
@@ -450,6 +463,10 @@
                 "properties": {
                   "name": {
                     "type": "string"
+                  },
+                  "description": {
+                    "type": "string",
+                    "maxLength": 800
                   }
                 },
                 "additionalProperties": false,
@@ -651,10 +668,16 @@
                     "type": "string"
                   },
                   "online_price": {
-                    "type": "number"
+                    "type": "number",
+                    "multipleOf": 0.01,
+                    "maximum": 9999999999.99,
+                    "minimum": 0
                   },
                   "cost_price": {
-                    "type": "number"
+                    "type": "number",
+                    "multipleOf": 0.01,
+                    "maximum": 9999999999.99,
+                    "minimum": 0
                   },
                   "bargaining_flag": {
                     "type": "boolean"
@@ -783,9 +806,42 @@
                 "type": "object",
                 "properties": {
                   "online_price": {
-                    "type": "number"
+                    "type": "number",
+                    "multipleOf": 0.01,
+                    "maximum": 9999999999.99,
+                    "minimum": 0
                   },
                   "active": {
+                    "type": "boolean"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "category_id": {
+                    "type": "integer"
+                  },
+                  "design_code": {
+                    "type": "string"
+                  },
+                  "sku": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "size": {
+                    "type": "string"
+                  },
+                  "colour": {
+                    "type": "string"
+                  },
+                  "cost_price": {
+                    "type": "number",
+                    "multipleOf": 0.01,
+                    "maximum": 9999999999.99,
+                    "minimum": 0
+                  },
+                  "bargaining_flag": {
                     "type": "boolean"
                   }
                 },
@@ -1473,7 +1529,8 @@
                 "type": "object",
                 "properties": {
                   "request_key": {
-                    "type": "string"
+                    "type": "string",
+                    "pattern": "^[a-zA-Z0-9_-]{16,100}$"
                   },
                   "cash_received": {
                     "type": "boolean"
@@ -1486,16 +1543,21 @@
                       "type": "object",
                       "properties": {
                         "product_id": {
-                          "type": "integer"
+                          "type": "integer",
+                          "minimum": 1
                         },
                         "quantity": {
-                          "type": "integer"
+                          "type": "integer",
+                          "minimum": 1
                         },
                         "unit_price": {
-                          "type": "number"
+                          "type": "number",
+                          "minimum": 0,
+                          "multipleOf": 0.01
                         },
                         "qr_value": {
-                          "type": "string"
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{48}$"
                         }
                       },
                       "additionalProperties": false,
@@ -1546,7 +1608,14 @@
                       "quantity": 1,
                       "remaining": 9
                     }
-                  ]
+                  ],
+                  "payment": {
+                    "payment_status": "Paid",
+                    "paid": "4800.00",
+                    "refunded": "0.00",
+                    "outstanding": "0.00",
+                    "covered": true
+                  }
                 }
               }
             }
@@ -1777,19 +1846,26 @@
                 "type": "object",
                 "properties": {
                   "placement_key": {
-                    "type": "string"
+                    "type": "string",
+                    "pattern": "^[a-zA-Z0-9_-]{16,100}$"
                   },
                   "name": {
                     "type": "string"
                   },
                   "phone": {
-                    "type": "string"
+                    "type": "string",
+                    "pattern": "^(?:[+]92|0)3[0-9]{9}$"
                   },
                   "delivery_method": {
-                    "type": "string"
+                    "type": "string",
+                    "enum": [
+                      "Pickup",
+                      "Delivery"
+                    ]
                   },
                   "address": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Required for Delivery"
                   },
                   "items": {
                     "type": "array",
@@ -1799,13 +1875,17 @@
                       "type": "object",
                       "properties": {
                         "product_id": {
-                          "type": "integer"
+                          "type": "integer",
+                          "minimum": 1
                         },
                         "quantity": {
-                          "type": "integer"
+                          "type": "integer",
+                          "minimum": 1
                         },
                         "unit_price": {
-                          "type": "number"
+                          "type": "number",
+                          "minimum": 0,
+                          "multipleOf": 0.01
                         }
                       },
                       "additionalProperties": false,
@@ -1815,6 +1895,10 @@
                         "unit_price"
                       ]
                     }
+                  },
+                  "delivery_notes": {
+                    "type": "string",
+                    "maxLength": 500
                   }
                 },
                 "additionalProperties": false,
@@ -2066,10 +2150,17 @@
                 "type": "object",
                 "properties": {
                   "status": {
-                    "type": "string"
+                    "type": "string",
+                    "enum": [
+                      "Ready",
+                      "Dispatched",
+                      "Completed",
+                      "Cancelled"
+                    ]
                   },
                   "handover": {
-                    "type": "boolean"
+                    "type": "boolean",
+                    "description": "Required true when completing a paid order"
                   }
                 },
                 "additionalProperties": false,
@@ -2283,7 +2374,14 @@
                     "type": "string"
                   },
                   "phone": {
+                    "type": "string",
+                    "pattern": "^(?:[+]92|0)3[0-9]{9}$"
+                  },
+                  "address": {
                     "type": "string"
+                  },
+                  "active": {
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": false
@@ -2347,24 +2445,51 @@
                 "type": "object",
                 "properties": {
                   "method": {
-                    "type": "string"
+                    "type": "string",
+                    "enum": [
+                      "Cash",
+                      "Manual"
+                    ]
                   },
                   "status": {
-                    "type": "string"
+                    "type": "string",
+                    "enum": [
+                      "Successful",
+                      "Failed"
+                    ]
                   },
                   "reference": {
                     "type": "string"
                   },
                   "amount": {
-                    "type": "number"
+                    "type": "number",
+                    "minimum": 0.01,
+                    "multipleOf": 0.01,
+                    "maximum": 9999999999.99
+                  },
+                  "request_key": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z0-9_-]{16,100}$",
+                    "description": "Unique repeatable key for payments without an external reference"
                   }
                 },
                 "additionalProperties": false,
                 "required": [
-                  "method",
+                  "amount",
                   "status",
-                  "reference",
-                  "amount"
+                  "method"
+                ],
+                "anyOf": [
+                  {
+                    "required": [
+                      "reference"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "request_key"
+                    ]
+                  }
                 ]
               },
               "example": {
@@ -2420,7 +2545,28 @@
         ],
         "responses": {
           "200": {
-            "description": "Success"
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "example": {
+                  "balance": {
+                    "total": "5200.00",
+                    "paid": "500.00",
+                    "refunded": "0.00",
+                    "outstanding": "4700.00",
+                    "payment_status": "Partial",
+                    "covered": false
+                  },
+                  "history": [
+                    {
+                      "method": "Cash",
+                      "status": "Successful",
+                      "amount": "500.00"
+                    }
+                  ]
+                }
+              }
+            }
           },
           "400": {
             "description": "Invalid request"

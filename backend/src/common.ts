@@ -5,7 +5,12 @@ import { Row } from './database'
 
 export const Public = () => SetMetadata('access', 'Public')
 export const Staff = () => SetMetadata('access', 'Staff')
-export const Id = () => Param('id', new ParseIntPipe())
+export const Id = () => Param('id', new ParseIntPipe(), {
+  transform(value: number) {
+    valid(value > 0 && Number.isSafeInteger(value), 'Expected a positive identifier')
+    return value
+  }
+})
 export const TextField = (limit = 120) => applyDecorators(IsString(), Matches(/\S/), MaxLength(limit))
 export const Optional = () => ValidateIf((_, x) => x !== undefined)
 export const Positive = () => applyDecorators(IsInt(), Min(1), Max(2147483647))

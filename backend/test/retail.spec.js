@@ -6,8 +6,8 @@ const {total}=require('../dist/common')
 const {dates}=require('../dist/reports')
 const password=key()
 const env={...process.env,DATABASE_URL:process.env.TEST_DATABASE_URL||'',DATA_DIR:'./data/test-'+key(),
-  DB_MODE:'embedded',OWNER_PASSWORD:password,WORKER_PASSWORD:password,JWT_SECRET:key(),NODE_ENV:'test'}
-let child,api,owner,worker,product,one,empty,other
+  DB_MODE:'embedded',SHOP_WHATSAPP:'',OWNER_PASSWORD:password,WORKER_PASSWORD:password,JWT_SECRET:key(),NODE_ENV:'test'}
+let child,api,owner,worker,product,one,empty,other,routes
 const call=(verb,path,user,body)=> {
   const req=api[verb]('/'+path)
   if(user) req.auth(user,{type:'bearer'})
@@ -28,7 +28,8 @@ async function login(role){
 }
 async function open(){
   child=fork('./test/host.cjs',[],{env})
-  const [{url}]=await Promise.race([once(child,'message'),once(child,'exit').then(()=>{throw Error('API exited before startup')})])
+  const [{url,routes:mounted}]=await Promise.race([once(child,'message'),once(child,'exit').then(()=>{throw Error('API exited before startup')})])
+  routes=mounted
   api=supertest(url)
   owner=await login('owner')
   worker=await login('worker')
@@ -243,9 +244,119 @@ test('Karachi midnight uses half-open boundaries and empty dates yield zero',asy
   expect(await day('2020-01-02')).toBe(9600)
   await get('reports?from=2026-02-31',owner).expect(400)
 })
-test('database persists through a full process restart',async()=>{
+test('all mounted API operations match both Swagger and Postman',async()=>{
+  const {paths}=(await get('docs/openapi.json').expect(200)).body
+  const documented=Object.entries(paths).flatMap(([path,ops])=>Object.keys(ops).map(m=>m.toUpperCase()+' '+path))
+  const postman=require('../../postman/Ittehad.postman_collection.json').item.map(({request})=>{
+    const path=request.url.replace('{{baseUrl}}','').replace('{{id}}','{id}')
+      .replace('{{qr}}','{token}').replace('{{tracking}}','{token}')
+    return request.method+' '+path
+  })
+  expect(routes.length).toBe(48)
+  expect(documented.sort()).toEqual(routes.sort())
+  expect(postman.sort()).toEqual(routes)
+})
+
+test('all 39 protected operations enforce anonymous, inactive, worker and owner access',async()=>{
+  const inactive=worker
+  const id=(await get('auth/me',worker)).body.id
+  await call('patch','staff/'+id,owner,{active:false}).expect(200)
+  const {paths}=(await get('docs/openapi.json').expect(200)).body
+  const checks=[]
+  try{
+    for(const [template,ops] of Object.entries(paths)){
+      for(const [method,op] of Object.entries(ops)){
+        if(!op.security.length) continue
+        const path=template.slice(1).replace('{id}','2100000000').replace('{token}','unused')
+        const shared=['GET /auth/me','GET /qr/{token}','POST /sales','POST /sales/{id}/handover'].includes(method.toUpperCase()+' '+template)
+        checks.push({method,path,shared})
+        await call(method,path).expect(401)
+        await call(method,path,inactive).expect(401)
+      }
+    }
+  }finally{
+    await call('patch','staff/'+id,owner,{active:true}).expect(200)
+    worker=await login('worker')
+  }
+  expect(checks).toHaveLength(39)
+  // Empty payloads or missing IDs check guard decisions without changing shop data.
+  for(const {method,path,shared} of checks){
+    const url=path==='reports/snapshots' && method==='post'?path+'?from=bad':path
+    const op=await call(method,url,owner)
+    expect([200,400,404,409]).toContain(op.status)
+    const staff=await call(method,url,worker)
+    if(shared) expect([200,400,404,409]).toContain(staff.status)
+    else expect(staff.status).toBe(403)
+  }
+})
+
+test('no debt before acceptance or after cancellation, even for a refunded deposit',async()=>{
+  const {id}=await place(order())
+  const read=async()=>(await get('orders/'+id+'/payments',owner).expect(200)).body.balance
+  expect(+(await read()).outstanding).toBe(0)
+  const result=await confirm(id).expect(201)
+  expect(result.body.payment.payment_status).toBe('Unpaid')
+  const payment={method:'Cash',amount:500,status:'Successful',request_key:key()}
+  const first=await pay(id,payment).expect(201)
+  expect((await pay(id,payment).expect(201)).body.id).toBe(first.body.id)
+  await pay(id,{...payment,amount:300}).expect(409)
+  await pay(id,{method:'Cash',amount:22,status:'Successful'}).expect(400)
+  const partial=await read()
+  expect(+partial.outstanding).toBe(4700)
+  expect(partial.payment_status).toBe('Partial')
+  await voidSale(result.body.id,'Returned deposit').expect(201)
+  const cancelled=await read()
+  expect(+cancelled.outstanding).toBe(0)
+  expect(+cancelled.refunded).toBe(500)
+  expect(cancelled.payment_status).toBe('Refunded')
+})
+
+test('pending order stock is rechecked and a retry uses the reviewed price',async()=>{
   const before=await count(product)
+  const {id}=await place(order())
+  await post('inventory/'+product.id,owner,{delta:-before,reason:'Temporarily unavailable'}).expect(201)
+  await confirm(id).expect(409)
+  const pending=(await get('orders/'+id,owner)).body
+  expect(pending.status).toBe('Pending')
+  expect(pending.sale).toBeNull()
+  await post('inventory/'+product.id,owner,{delta:before,reason:'Restored'}).expect(201)
+  await call('patch','products/'+product.id,owner,{online_price:5500}).expect(200)
+  const receipt=(await confirm(id).expect(201)).body
+  expect(+receipt.total).toBe(5200)
+  await voidSale(receipt.id).expect(201)
+  await call('patch','products/'+product.id,owner,{online_price:5200}).expect(200)
+  expect(await count(product)).toBe(before)
+})
+
+test('owner corrections lock after dispatch, while deactivation preserves history',async()=>{
+  const {id}=await place({...order('Delivery'),address:'Demo Address'})
+  const customer=(await get('orders/'+id,owner)).body.customer_id
+  await call('patch','orders/'+id+'/delivery',owner,{address:'Corrected address'}).expect(200)
+  await confirm(id).expect(201)
+  await advance(id,'Ready').expect(201)
+  await advance(id,'Dispatched').expect(201)
+  await call('patch','orders/'+id+'/delivery',owner,{address:'Late edit'}).expect(409)
+  await call('patch','customers/'+customer,owner,{name:'Late edit'}).expect(409)
+  await call('patch','customers/'+customer,owner,{active:false}).expect(200)
+  expect((await get('customers/'+customer,owner)).body[0].id).toBe(id)
+})
+
+test('shop enquiry keeps the fallback address and rejects malformed product IDs',async()=>{
+  await get('shop?product=abc').expect(400)
+  await get('products/0').expect(400)
+  const shop=(await get('shop?product=1').expect(200)).body
+  expect(shop.address).toContain('Dhoom Chowk')
+  expect(shop.whatsapp).toBeNull()
+})
+
+test('inventory, SKU edits and order history survive seed and full restart',async()=>{
+  const before=await count(product)
+  const history=(await get('orders',owner)).body.length
+  const sku='EDITED-'+key()
+  await call('patch','products/'+product.id,owner,{sku}).expect(200)
   await close()
   await open()
   expect(await count(product)).toBe(before)
+  expect(product.sku).toBe(sku)
+  expect((await get('orders',owner)).body).toHaveLength(history)
 })

@@ -11,6 +11,8 @@ async function run(){
     if(m==='close'){await app.close();process.exit(0)}
     try{process.send({result:await db.sql.query(m)})}catch(e){process.send({error:e.message})}
   })
-  process.send({url:await app.getUrl()})
+  const routes=app.getHttpAdapter().getInstance()._router.stack.filter(r=>r.route)
+    .map(r=>Object.keys(r.route.methods)[0].toUpperCase()+' '+r.route.path.replace(/:(\w+)/g,(_,k)=>'{'+k+'}'))
+  process.send({url:await app.getUrl(),routes})
 }
 run().catch(e=>{console.error(e.message);process.exit(1)})
