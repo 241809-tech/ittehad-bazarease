@@ -13,7 +13,7 @@ https://github.com/241809-tech/ittehad-bazarease
 Commit history
 https://github.com/241809-tech/ittehad-bazarease/commits/main
 Verification run
-https://github.com/241809-tech/ittehad-bazarease/actions/runs/50486085843
+https://github.com/241809-tech/ittehad-bazarease/actions/runs/50489232836
 
 Local API documentation after startup
 http://localhost:3100/docs/

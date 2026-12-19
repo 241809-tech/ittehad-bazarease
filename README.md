@@ -3,7 +3,7 @@
 **Deliverable 3 · Full Stack Web Development Lab (CS-301L) · Fall 2026**  
 Muhammad Hassan Abbas · 241809 · Air University Islamabad · Individual project
 
-[GitHub](https://github.com/241809-tech/ittehad-bazarease) · [Jira board](https://students-team-veuj1ioi.atlassian.net/jira/software/projects/KAN/boards/2) · [PostgreSQL and Compose checks](https://github.com/241809-tech/ittehad-bazarease/actions/runs/50486085843)
+[GitHub](https://github.com/241809-tech/ittehad-bazarease) · [Jira board](https://students-team-veuj1ioi.atlassian.net/jira/software/projects/KAN/boards/2) · [PostgreSQL and Compose checks](https://github.com/241809-tech/ittehad-bazarease/actions/runs/50489232836)
 
 ITTEHAD FASHION at Dhoom Chowk in Kot Addu sells clothing in a market where a customer may check an online price, negotiate in person and pick up a purchase at the counter. This backend ties the actual sale to a size and colour, records who sold it and shows the owner how much stock remains.
 
@@ -48,6 +48,8 @@ This path runs the same SQL on persistent embedded PostgreSQL via PGlite. Use a 
 | .github/workflows | PostgreSQL tests, Compose health checks and backup drill |
 
 ## Scope and evidence
+
+[Deliverable 3 checklist](docs/DELIVERABLE_3_CHECKLIST.md) and [verification report](docs/TEST_REPORT.md) cover the backend, recovered data and all 26 tests.
 
 The API exposes 48 operations. Guest checkout, staff permissions, product photos, printable labels, manual payments, reconciliation and reporting are implemented. The React interface, merchant approval and production hosting are separate milestones. SadaPay is disabled. WhatsApp needs a configured shop number. Demo data and test credentials are for development only.
 

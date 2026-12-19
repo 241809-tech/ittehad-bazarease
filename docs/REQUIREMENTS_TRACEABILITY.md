@@ -16,11 +16,11 @@ Use the identifiers from the 47-page requirements and design document. The main 
 | FR-14 | UC-02 | JWT, password hashing, guards and worker revocation | KAN-17 |
 | FR-15 | UC-08 | Owner void, refund evidence, reversal once, handover rejection | KAN-26 |
 | FR-16 | UC-01 | Configurable WhatsApp and Maps with plain address fallback | KAN-30 |
-| FR-17, FR-18 | UC-09 | Payment attempts, settlement, failed references and disabled live adapter | KAN-28, KAN-29 |
-| NFR-01, NFR-02 | Staff and guests | Private routes, denied worker reads, contact privacy. HTTPS required on deployment | KAN-33, KAN-38 |
+| FR-17, FR-18 | UC-09 | Payment references or request keys, partial and refunded balances, disabled live adapter | KAN-28, KAN-29 |
+| NFR-01, NFR-02 | Staff and guests | Four session types across all 39 protected operations, denied worker reads and contact privacy. HTTPS required on deployment | KAN-33, KAN-38 |
 | NFR-03 | UC-04 | Concurrent last item and injected failure tests | KAN-33 |
 | NFR-04 | Performance | 20 clients in test/load.cjs | KAN-34 |
 | NFR-05, NFR-06 | React | Usability, keyboard and viewport trials pending | KAN-5, KAN-32 |
-| NFR-07 | Maintainability | NestJS feature modules and documented source | KAN-6 |
+| NFR-07 | Maintainability | NestJS modules and parity between mounted API, OpenAPI and Postman | KAN-6 |
 | NFR-08 | Recovery | Database restore and upload archive drill | KAN-4 |
 | NFR-09 | Deployment | Compose startup and restart tested. Public React deployment pending | KAN-35, KAN-38 |

@@ -2,7 +2,7 @@
 
 ## Persistence model
 
-The PostgreSQL server adapter uses TypeORM DataSource, EntitySchema, QueryRunner migrations and EntityManager transactions. Synchronization is off. Both adapters run migrations/001.sql. The fallback runs the same SQL in embedded PostgreSQL 17 through PGlite and tracks its own migration version. Keep their storage separate.
+The PostgreSQL server adapter uses TypeORM DataSource, EntitySchema, QueryRunner migrations and EntityManager transactions. Synchronization is off. Both adapters run migrations/001.sql and migrations/002.sql in order. The second migration retains earlier receipts and accepts a unique payment request key when an external reference is unavailable. The fallback runs the same SQL in embedded PostgreSQL 17 through PGlite and tracks its own migration version. Keep their storage separate.
 
 | Parent | Relationship | Child |
 | --- | --- | --- |
