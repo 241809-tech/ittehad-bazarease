@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict')
-const base='http://127.0.0.1:3000'
+const base='http://127.0.0.1:3100'
 async function main(){
   const env=require('node:util').parseEnv(require('node:fs').readFileSync(__dirname+'/../.env','utf8'))
   const login=await fetch(base+'/auth/login',{method:'POST',headers:{'content-type':'application/json'},

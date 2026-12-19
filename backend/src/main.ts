@@ -78,6 +78,6 @@ export async function createApp() {
   return app
 }
 if (require.main === module) createApp().then(async app => {
-  await app.listen(Number(process.env.PORT || 3000), process.env.BIND_HOST || '127.0.0.1')
+  await app.listen(Number(process.env.PORT || 3100), process.env.BIND_HOST || '127.0.0.1')
   console.log('ITTEHAD BAZAAREASE API listening on port ' + (app.getHttpServer().address() as any).port)
 })

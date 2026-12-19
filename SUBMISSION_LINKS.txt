@@ -1,0 +1,21 @@
+ITTEHAD BAZAAREASE | Backend, Jira and GitHub
+Muhammad Hassan Abbas | 241809 | Air University Islamabad
+CS-301L | Fall 2026 | Individual project
+
+Jira project
+https://students-team-veuj1ioi.atlassian.net/jira/software/projects/KAN
+Jira board (KAN board, ID 2)
+https://students-team-veuj1ioi.atlassian.net/jira/software/projects/KAN/boards/2
+Phase plan and issue list
+https://students-team-veuj1ioi.atlassian.net/issues/?jql=project%3DKAN%20ORDER%20BY%20key
+GitHub
+https://github.com/241809-tech/ittehad-bazarease
+Commit history
+https://github.com/241809-tech/ittehad-bazarease/commits/main
+Verification run
+https://github.com/241809-tech/ittehad-bazarease/actions/runs/50486085843
+
+Local API documentation after startup
+http://localhost:3100/docs/
+http://localhost:3100/docs/openapi.json
+http://localhost:3100/health

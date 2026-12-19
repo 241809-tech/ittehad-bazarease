@@ -28,6 +28,7 @@ jobs:
           node-version: 24
       - run: npm ci
       - run: npm run server:install
+      - run: npm run format:check
       - run: npm run lint
       - run: npm test
         env:
@@ -50,7 +51,7 @@ jobs:
           set -eu
           dc() { docker compose --env-file backend/.env "$@"; }
           dc up --build --wait --wait-timeout 180
-          curl -fsS http://localhost:3000/health
+          curl -fsS http://localhost:3100/health
           node backend/scripts/smoke.cjs
           dc exec -T db pg_dump -U retail -Fc ittehad_bazaarease > "$RUNNER_TEMP/shop.dump"
           dc exec -T db createdb -U retail restored
@@ -62,5 +63,5 @@ jobs:
           test -n "$(ls -A "$RUNNER_TEMP/restored")"
           dc down
           dc up --wait --wait-timeout 180
-          curl -fsS http://localhost:3000/products | node -e "let p=JSON.parse(require('fs').readFileSync(0)); if(p.length!==4||!p.some(x=>x.images.length)) process.exit(1)"
+          curl -fsS http://localhost:3100/products | node -e "let p=JSON.parse(require('fs').readFileSync(0)); if(p.length!==4||!p.some(x=>x.images.length)) process.exit(1)"
           dc down
