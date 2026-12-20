@@ -2,7 +2,9 @@ ITTEHAD BAZAAREASE | Deliverable 4
 Muhammad Hassan Abbas | 241809 | CS-301L | Fall 2026
 Air University Islamabad | Individual project
 
-Source
+Deliverable 4 source branch
+https://github.com/241809-tech/ittehad-bazarease/tree/deliverable-4-web
+Repository
 https://github.com/241809-tech/ittehad-bazarease
 Board
 https://students-team-veuj1ioi.atlassian.net/jira/software/projects/KAN/boards/2

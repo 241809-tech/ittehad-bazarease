@@ -3,7 +3,7 @@
 **Muhammad Hassan Abbas · 241809**  
 Air University Islamabad · CS-301L · Fall 2026 · Individual project · Deliverable 4
 
-[GitHub](https://github.com/241809-tech/ittehad-bazarease) · [Jira KAN](https://students-team-veuj1ioi.atlassian.net/jira/software/projects/KAN/boards/2) · [Builds](https://github.com/241809-tech/ittehad-bazarease/actions)
+[Deliverable 4 source](https://github.com/241809-tech/ittehad-bazarease/tree/deliverable-4-web) · [Jira KAN](https://students-team-veuj1ioi.atlassian.net/jira/software/projects/KAN/boards/2) · [Builds](https://github.com/241809-tech/ittehad-bazarease/actions)
 
 ITTEHAD FASHION is a family clothing shop in Kot Addu. Customers compare designs and request pickup or delivery without creating an account. Staff can scan a variant at the counter and enter a negotiated price. The owner can see who sold the item, what the customer paid and how many pieces remain.
 
