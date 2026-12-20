@@ -20,8 +20,17 @@ class PaymentReceipts1790000000001 {
   }
 }
 
+class CheckoutDetails1790000000002 {
+  async up(runner) {
+    await runner.query(require('fs').readFileSync('migrations/003.sql','utf8'))
+  }
+  async down(runner) {
+    await runner.query('drop index sale_product; alter table order_items drop column item_name, drop column item_sku; alter table orders drop column payment_preference')
+  }
+}
+
 module.exports = (url) => new DataSource({
   type: 'postgres', url, entities, synchronize: false,
-  migrations: [RetailSchema1790000000000, PaymentReceipts1790000000001],
+  migrations: [RetailSchema1790000000000, PaymentReceipts1790000000001, CheckoutDetails1790000000002],
   logging: false
 }).initialize()

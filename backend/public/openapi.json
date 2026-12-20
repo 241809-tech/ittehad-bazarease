@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "ITTEHAD BAZAAREASE",
-    "version": "3.0.1",
+    "version": "4.0.0",
     "description": "Kot Addu • PKR • Sign in at /auth/login, then paste the access token into Authorize."
   },
   "servers": [
@@ -1899,6 +1899,14 @@
                   "delivery_notes": {
                     "type": "string",
                     "maxLength": 500
+                  },
+                  "payment_preference": {
+                    "type": "string",
+                    "enum": [
+                      "Cash",
+                      "Manual"
+                    ],
+                    "default": "Cash"
                   }
                 },
                 "additionalProperties": false,
@@ -1998,7 +2006,7 @@
           "orders"
         ],
         "summary": "Track guest order",
-        "description": "Public",
+        "description": "Guest capability. Returns id, items, units, status, payment_status, total and delivery_method only.",
         "parameters": [
           {
             "name": "token",
@@ -2760,6 +2768,50 @@
         "summary": "List historical snapshots",
         "description": "Owner",
         "parameters": [],
+        "security": [
+          {
+            "staffJWT": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Sign in again"
+          },
+          "403": {
+            "description": "Role denied"
+          },
+          "404": {
+            "description": "Missing record"
+          },
+          "409": {
+            "description": "Business rule conflict"
+          }
+        }
+      }
+    },
+    "/counter/products": {
+      "get": {
+        "tags": [
+          "qr"
+        ],
+        "summary": "Search active QR-labelled variants",
+        "description": "Owner or worker",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "security": [
           {
             "staffJWT": []

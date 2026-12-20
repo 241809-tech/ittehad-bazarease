@@ -10,6 +10,7 @@ export class Checkout {
   @Matches(/^[a-zA-Z0-9_-]{16,100}$/) placement_key!: string
   @TextField() name!: string
   @Matches(phone) phone!: string
+  @Optional() @IsIn(['Cash', 'Manual']) payment_preference?: string
   @IsIn(['Delivery', 'Pickup']) delivery_method!: string
   @Optional() @TextField(500) address?: string
   @Optional() @TextField(500) delivery_notes?: string
@@ -54,7 +55,7 @@ export class OrderService {
   async place(d: Checkout) {
     const lines = sortLines(d.items)
     valid(d.delivery_method !== 'Delivery' || (d.address?.trim().length || 0) >= 5, 'Delivery address required')
-    const signature = fingerprint([d.name, d.phone, d.delivery_method, d.address, d.delivery_notes, lines.map(i => [i.product_id, i.quantity, i.unit_price])])
+    const signature = fingerprint([d.name, d.phone, d.delivery_method, d.address, d.delivery_notes, d.payment_preference || 'Cash', lines.map(i => [i.product_id, i.quantity, i.unit_price])])
     return this.db.tx(async tx => {
       await tx.query('select pg_advisory_xact_lock(hashtext($1))', ['guest:' + d.placement_key])
       const previous = await tx.one('select * from orders where placement_key=$1', [d.placement_key])
@@ -64,15 +65,15 @@ export class OrderService {
       }
       const snapshots = []
       for (const i of lines) {
-        const p = found(await tx.one(`select p.online_price,i.quantity from products p join inventory i on p.id=i.product_id
+        const p = found(await tx.one(`select p.name,p.sku,p.online_price,i.quantity from products p join inventory i on p.id=i.product_id
           where p.id=$1 and active for share of p,i`, [i.product_id]))
         check(p.quantity >= i.quantity, 'Insufficient stock')
         check(Number(p.online_price) === i.unit_price, 'Review the latest online price')
-        snapshots.push({ product_id: i.product_id, unit_price: p.online_price, quantity: i.quantity })
+        snapshots.push({ item_name: p.name, item_sku: p.sku, product_id: i.product_id, unit_price: p.online_price, quantity: i.quantity })
       }
       const customer = await tx.insert('customers', pick(d, 'name phone address'))
       const order = await tx.insert('orders', {
-        customer_id: customer.id, total: total(snapshots), status: 'Pending',
+        customer_id: customer.id, payment_preference: d.payment_preference || 'Cash', total: total(snapshots), status: 'Pending',
         tracking_token: token(), fingerprint: signature, placement_key: d.placement_key, delivery_method: d.delivery_method
       })
       for (const s of snapshots) await tx.insert('order_items', { ...s, order_id: order.id })
@@ -123,8 +124,14 @@ class OrderController {
     private payments: PaymentService, private adapter: SadaPayAdapter) { }
   @Public() @Post('orders') place(@Body() d: Checkout) { return this.service.place(d) }
   @Public() @Get('orders/track/:token') async track(@Param('token') t: string) {
-    return found(await this.db.sql.one(`select status,total,delivery_method,
-      (select sum(quantity) from order_items where order_id=orders.id) units from orders where tracking_token=$1`, [t]))
+    return this.db.tx(async tx => {
+      await tx.query('set transaction isolation level repeatable read')
+      const order = found(await tx.one(`select id,status,total,delivery_method,
+        (select sum(quantity) from order_items where order_id=orders.id) units from orders where tracking_token=$1`, [t]))
+      const items = await tx.query(`select coalesce(l.item_name,p.name) as name,coalesce(l.item_sku,p.sku) as sku,l.quantity,l.unit_price
+        from order_items l join products p on p.id=l.product_id where l.order_id=$1 order by l.id`, [order.id])
+      return { ...order, items, payment_status: (await balance(tx, order.id)).payment_status }
+    })
   }
   @Get('orders') list() { return this.db.sql.query('select o.*,c.name,c.phone from orders o join customers c on c.id=o.customer_id order by o.id desc') }
   @Get('orders/:id') async detail(@Id() id: number) {
@@ -132,7 +139,7 @@ class OrderController {
     const order = found(await tx.one('select * from orders where id=$1', [id]))
     return {
       ...order, customer: await tx.one('select * from customers where id=$1', [order.customer_id]),
-      items: await tx.query('select * from order_items where order_id=$1', [id]),
+      items: await tx.query('select l.*,coalesce(l.item_name,p.name) as name,coalesce(l.item_sku,p.sku) as sku from order_items l join products p on p.id=l.product_id where l.order_id=$1', [id]),
       delivery: await tx.one('select * from deliveries where order_id=$1', [id]) || null,
       sale: await tx.one('select id,status from sales where order_id=$1', [id]) || null, balance: await balance(tx, order.id)
     }

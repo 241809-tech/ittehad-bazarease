@@ -10,7 +10,7 @@
     "migration:run": "npm run build && node dist/cli.js migrate",
     "seed": "node dist/cli.js seed",
     "test": "npm run build && jest --runInBand --testTimeout=50000",
-    "server:install": "npm install --prefix server --no-audit",
+    "server:install": "npm ci --prefix server --no-audit",
     "setup": "node scripts/setup.cjs",
     "demo": "npm run migration:run && npm run seed && npm start",
     "format:check": "node scripts/format.cjs",

@@ -118,6 +118,12 @@ class CatalogueController {
       and ($3::boolean is null or (quantity>0)=$3) order by `+ sort + ',p.id desc limit $4 offset $5',
       [d.category ?? null, '%' + (d.q || '') + '%', d.available === undefined ? null : d.available === 'true', d.limit, (d.page - 1) * d.limit])
   }
+  @Staff() @Get('counter/products') search(@Query('q') term: string) {
+    valid(typeof term === 'string' && term.trim() && term.length <= 120, 'Enter a name or SKU')
+    return this.db.sql.query(`select p.id,p.sku,p.name,p.size,p.colour,p.online_price,p.bargaining_flag,i.quantity,q.qr_value
+      from products p join inventory i on i.product_id=p.id join qr_records q on q.product_id=p.id and q.status='Active'
+      where p.active and concat_ws(' ',p.name,p.sku,p.design_code,p.colour,p.size) ilike $1 order by p.name,p.id limit 25`, ['%' + term.trim() + '%'])
+  }
   @Public() @Get('products/:id') async detail(@Id() id: number) { return found(await this.db.sql.one(view + ' where p.active and p.id=$1', [id])) }
   @Post('products') create(@Body() d: Variant, @Req() req: any) { return this.service.create(d, req.user) }
   @Patch('products/:id') async edit(@Id() id: number, @Body() d: EditVariant) { return found(await this.db.sql.update('products', String(id), pick(d, variantFields))) }
@@ -156,14 +162,16 @@ class CatalogueController {
     return `<svg xmlns="http://www.w3.org/2000/svg" width="410" height="410" viewBox="0 0 ${n + 8} ${n + 8}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="white"/><path d="${path}"/></svg>`
   }
   @Public() @Get('shop') async shop(@Query('product') id?: string) {
-    const address = 'Dhoom Chowk, Kot Addu, Punjab, Pakistan'
+    const address = process.env.SHOP_ADDRESS || 'Dhoom Chowk, Kot Addu, Punjab, Pakistan'
     const phone = process.env.SHOP_WHATSAPP || ''
     valid(id === undefined || (typeof id === 'string' && /^[1-9]\d*$/.test(id) && Number.isSafeInteger(Number(id))), 'Invalid product identifier')
     const item = id ? await this.detail(Number(id)) : null
     const question = 'Please tell me more about ' + (item ? item.name + ' (' + item.sku + ')' : 'your new designs')
     return {
-      name: 'ITTEHAD FASHION', address, maps: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(address),
+      name: process.env.SHOP_NAME || 'ITTEHAD FASHION', address, maps: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(address),
       whatsapp: /^[1-9]\d{7,14}$/.test(phone) ? 'https://wa.me/' + phone + '?text=' + encodeURIComponent(question) : null,
+      popular: (await this.db.sql.query(`select product_id from sale_items l join sales s on s.id=l.sale_id
+        join products p on p.id=l.product_id where s.status='Confirmed' and p.active group by product_id order by sum(l.quantity) desc,product_id limit 4`)).map(x => x.product_id),
       payment_methods: ['Cash', 'Manual'], sadapay_enabled: false
     }
   }

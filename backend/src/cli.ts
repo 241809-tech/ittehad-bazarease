@@ -25,10 +25,10 @@ async function seed(db: Database) {
   const catalogue = new CatalogueService(db)
   const products = []
   for (const [category, name, code, size, colour, price, cost, opening] of [
-    ['Lawn', 'Embroidered Lawn Suit', 'IF-1024', 'M', 'Marigold', 5200, 3500, 12],
-    ['Lawn', 'Embroidered Lawn Suit', 'IF-1024', 'L', 'Teal', 5400, 3600, 1],
-    ['Khaddar', 'Winter Khaddar', 'IF-1120', 'M', 'Olive', 3850, 2400, 0],
-    ['Cotton', 'Everyday Kurta', 'IF-1205', 'S', 'White', 2400, 1450, 8]
+    ['Lawn', 'Embroidered Lawn Suit', 'IF-1024', 'M', 'Sage', 5200, 3500, 12],
+    ['Lawn', 'Embroidered Lawn Suit', 'IF-1024', 'L', 'Rose', 5400, 3600, 1],
+    ['Khaddar', 'Winter Khaddar', 'IF-1120', 'M', 'Indigo', 3850, 2400, 0],
+    ['Cotton', 'Everyday Kurta', 'IF-1205', 'S', 'Ivory', 2400, 1450, 8]
   ] as const) {
     const cat = await sql.one('insert into categories(name) values($1) on conflict(name) do update set name=excluded.name returning id', [category])
     const sku = code + '-' + size

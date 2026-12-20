@@ -64,6 +64,7 @@ module.exports = [
     fingerprint: {type:"text"},
     total: {type:"numeric",precision:12,scale:2},
     status: {type:"text"},
+    payment_preference: {type:"text"},
     delivery_method: {type:"text"},
     created_at: {type:"timestamptz"}
   }}),
@@ -71,6 +72,8 @@ module.exports = [
     id: {type:"bigint",primary:true,generated:"identity"},
     order_id: {type:"bigint"},
     product_id: {type:"bigint"},
+    item_name: {type:"text",nullable:true},
+    item_sku: {type:"text",nullable:true},
     quantity: {type:"integer"},
     unit_price: {type:"numeric",precision:12,scale:2}
   }}),

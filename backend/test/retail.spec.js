@@ -184,7 +184,9 @@ test('pending placement replay, tracking privacy and cancellation',async()=>{
   await post('orders',null,{...d,name:'Another customer'}).expect(409)
   expect(await count(product)).toBe(before)
   const tracked=await get('orders/track/'+a.tracking_token).expect(200)
-  expect(Object.keys(tracked.body).sort()).toEqual(['delivery_method','status','total','units'])
+  expect(Object.keys(tracked.body).sort()).toEqual(['delivery_method','id','items','payment_status','status','total','units'])
+  expect(tracked.body.payment_status).toBe('NotDue')
+  expect(Object.keys(tracked.body.items[0]).sort()).toEqual(['name','quantity','sku','unit_price'])
   await get('orders/track/bad').expect(404)
   await advance(a.id,'Cancelled').expect(201)
   await confirm(a.id).expect(409)
@@ -252,12 +254,12 @@ test('all mounted API operations match both Swagger and Postman',async()=>{
       .replace('{{qr}}','{token}').replace('{{tracking}}','{token}')
     return request.method+' '+path
   })
-  expect(routes.length).toBe(48)
+  expect(routes.length).toBe(49)
   expect(documented.sort()).toEqual(routes.sort())
   expect(postman.sort()).toEqual(routes)
 })
 
-test('all 39 protected operations enforce anonymous, inactive, worker and owner access',async()=>{
+test('all 40 protected operations enforce anonymous, inactive, worker and owner access',async()=>{
   const inactive=worker
   const id=(await get('auth/me',worker)).body.id
   await call('patch','staff/'+id,owner,{active:false}).expect(200)
@@ -268,7 +270,7 @@ test('all 39 protected operations enforce anonymous, inactive, worker and owner 
       for(const [method,op] of Object.entries(ops)){
         if(!op.security.length) continue
         const path=template.slice(1).replace('{id}','2100000000').replace('{token}','unused')
-        const shared=['GET /auth/me','GET /qr/{token}','POST /sales','POST /sales/{id}/handover'].includes(method.toUpperCase()+' '+template)
+        const shared=['GET /auth/me','GET /counter/products','GET /qr/{token}','POST /sales','POST /sales/{id}/handover'].includes(method.toUpperCase()+' '+template)
         checks.push({method,path,shared})
         await call(method,path).expect(401)
         await call(method,path,inactive).expect(401)
@@ -278,7 +280,7 @@ test('all 39 protected operations enforce anonymous, inactive, worker and owner 
     await call('patch','staff/'+id,owner,{active:true}).expect(200)
     worker=await login('worker')
   }
-  expect(checks).toHaveLength(39)
+  expect(checks).toHaveLength(40)
   // Empty payloads or missing IDs check guard decisions without changing shop data.
   for(const {method,path,shared} of checks){
     const url=path==='reports/snapshots' && method==='post'?path+'?from=bad':path
@@ -349,6 +351,17 @@ test('shop enquiry keeps the fallback address and rejects malformed product IDs'
   expect(shop.whatsapp).toBeNull()
 })
 
+test('worker search limits data and the guest preference cannot settle an order',async()=>{
+  const rows=(await get('counter/products?q='+product.sku,worker).expect(200)).body
+  expect(rows[0].cost_price).toBeUndefined()
+  expect(rows[0].qr_value).toBeTruthy()
+  const d={...order(),payment_preference:'Manual'}
+  const a=await place(d)
+  expect((await get('orders/'+a.id,owner)).body.payment_preference).toBe('Manual')
+  await post('orders',null,{...d,payment_preference:'Cash'}).expect(409)
+  await post('orders',null,{...d,placement_key:key(),payment_status:'Paid'}).expect(400)
+  await advance(a.id,'Cancelled').expect(201)
+})
 test('inventory, SKU edits and order history survive seed and full restart',async()=>{
   const before=await count(product)
   const history=(await get('orders',owner)).body.length

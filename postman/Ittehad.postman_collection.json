@@ -766,6 +766,19 @@
           }
         ]
       }
+    },
+    {
+      "name": "Search active QR-labelled variants",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/counter/products",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt}}"
+          }
+        ]
+      }
     }
   ]
 }

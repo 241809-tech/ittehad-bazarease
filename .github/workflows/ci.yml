@@ -22,8 +22,8 @@ jobs:
       run:
         working-directory: backend
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
       - run: npm ci
@@ -41,8 +41,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
       - run: cd backend && node scripts/setup.cjs
@@ -65,19 +65,3 @@ jobs:
           dc up --wait --wait-timeout 180
           curl -fsS http://localhost:3100/products | node -e "let p=JSON.parse(require('fs').readFileSync(0)); if(p.length!==4||!p.some(x=>x.images.length)) process.exit(1)"
           dc down
-
-  web-dependencies:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-      - name: Resolve and verify clean installs for the new web and TypeORM locks
-        run: |
-          for dir in frontend backend/server; do
-            npm install --package-lock-only --prefix "$dir" --no-audit
-            npm ci --prefix "$dir" --no-audit
-            echo "LOCK $dir"
-            gzip -c "$dir/package-lock.json" | base64 | sed 's/^/LOCKDATA /'
-          done
