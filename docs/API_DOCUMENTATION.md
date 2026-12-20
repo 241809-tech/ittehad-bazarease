@@ -1,4 +1,4 @@
-# REST API · 48 operations
+# REST API · 49 operations
 
 Open [Swagger UI](http://localhost:3100/docs/) or import backend/public/openapi.json. In Postman import both files from postman, select Ittehad development, set the password locally and send Sign in. The response script sets jwt. Review stock sets qr from the first row. Submit guest order sets tracking and id. Verify id before each write because products, images, customers, staff, orders and sales use different IDs. Run requests individually. The collection contains write and archive operations.
 
@@ -37,6 +37,7 @@ Open [Swagger UI](http://localhost:3100/docs/) or import backend/public/openapi.
 | DELETE | `/images/{id}` | Owner | Remove image |
 | POST | `/products/{id}/qr` | Owner | Issue a new QR after retirement |
 | DELETE | `/products/{id}/qr` | Owner | Retire current QR |
+| GET | `/counter/products` | Owner or worker | Search active labels by required q, for example ?q=IF-1024 |
 | GET | `/qr/{token}` | Owner or worker | Resolve a label without selling |
 | GET | `/products/{id}/label` | Owner | Download printable SVG |
 | GET | `/shop` | Public | Get shop directions and enquiry link |
@@ -45,8 +46,8 @@ Open [Swagger UI](http://localhost:3100/docs/) or import backend/public/openapi.
 | GET | `/sales/{id}` | Owner | View receipt |
 | POST | `/sales/{id}/void` | Owner | Void before fulfilment |
 | POST | `/sales/{id}/handover` | Owner or worker | Record counter handover |
-| POST | `/orders` | Public | Submit guest order |
-| GET | `/orders/track/{token}` | Public | Track guest order |
+| POST | `/orders` | Public | Submit guest order with optional payment_preference of Cash or Manual |
+| GET | `/orders/track/{token}` | Public | Read reference, limited lines, payment state, total, units, method and status |
 | GET | `/orders` | Owner | List orders |
 | GET | `/orders/{id}` | Owner | Review order and balance |
 | POST | `/orders/{id}/confirm` | Owner | Accept order and commit sale |
@@ -61,3 +62,17 @@ Open [Swagger UI](http://localhost:3100/docs/) or import backend/public/openapi.
 | GET | `/reports` | Owner | Review Karachi sales and stock |
 | POST | `/reports/snapshots` | Owner | Save a period snapshot |
 | GET | `/reports/snapshots` | Owner | List historical snapshots |
+
+
+## React to API map
+
+| Client module | Resources and purpose |
+| --- | --- |
+| api.js, main.jsx | Vite /api prefix, session JWT, /auth/me, /shop, paginated /products and same-key retry on unchanged requests |
+| Store.jsx | /products/{id}, /shop?product=id, catalogue category, price, stock and variant filters over API pages. Popularity uses confirmed sale lines. |
+| Checkout.jsx | /orders and /orders/track/{token}. The token stays outside the visible URL. A preference cannot mark payment successful. |
+| Staff.jsx, Orders.jsx | /auth/login, /staff, /customers including history, /orders including confirm, delivery, status, payments, /sales and void |
+| Products.jsx | /categories, /inventory and movement history, /products, image multipart operations, QR issue, deactivate and SVG label download |
+| Counter.jsx | /counter/products?q=, /qr/{token}, /sales, /sales/{id}/handover. The camera decodes the label locally with jsQR. |
+| Reports.jsx | /reports and /reports/snapshots, /inventory, /orders, /staff and /sales for names, open orders and overall totals |
+| Infrastructure | /health for Compose and /docs/ for Swagger. /payments/sadapay deliberately returns 503. No client payment success callback. |

@@ -1,3 +1,5 @@
+> Historical checkpoint. For Deliverable 4 see [the current verification record](TEST_REPORT.md).
+
 # Deliverable 3 verification
 
 **ITTEHAD BAZAAREASE | CS-301L | Muhammad Hassan Abbas | 241809**

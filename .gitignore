@@ -18,3 +18,5 @@ backup-uploads/
 chrome-profile/
 docs/JIRA_EXPORT.csv
 docs/JIRA_TASK_SUMMARY.md
+frontend/screenshots/
+frontend/test-results/

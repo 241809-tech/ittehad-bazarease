@@ -1,0 +1,42 @@
+Selected lines from the GitHub Actions Compose log
+https://github.com/241809-tech/ittehad-bazarease/actions/runs/50596398951/job/156121311381
+
+NAME               IMAGE            COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+submission-api-1   submission-api   "docker-entrypoint.s…"   api       22 seconds ago   Up 15 seconds (healthy)   127.0.0.1:3100->3100/tcp
+submission-db-1    postgres:17      "docker-entrypoint.s…"   db        22 seconds ago   Up 21 seconds (healthy)   5432/tcp
+submission-web-1   submission-web   "/docker-entrypoint.…"   web       22 seconds ago   Up 5 seconds (healthy)    127.0.0.1:8080->80/tcp
+{"status":"ok","database":"connected"}Owner login, seeded report and image readback verified
+Verified view home
+Verified view catalogue
+Verified view details
+Verified view bag
+Verified view visit
+Verified view overview
+Verified view product-editor
+Verified view inventory
+Verified view checkout
+Verified view tracking
+Verified view order
+Verified view workers
+Verified view customers
+Verified view counter
+Verified view scanned
+Verified view receipt
+Verified view reports
+PASS guest pickup and delivery, cash, generated QR via video, denial, role guard, reports, void, three widths
+NAME               IMAGE            COMMAND                  SERVICE   CREATED              STATUS                    PORTS
+submission-api-1   submission-api   "docker-entrypoint.s…"   api       About a minute ago   Up 10 seconds (healthy)   127.0.0.1:3100->3100/tcp
+submission-db-1    postgres:17      "docker-entrypoint.s…"   db        About a minute ago   Up 10 seconds (healthy)   5432/tcp
+submission-web-1   submission-web   "/docker-entrypoint.…"   web       About a minute ago   Up 10 seconds (healthy)   127.0.0.1:8080->80/tcp
+    sku    | quantity 
+-----------+----------
+ IF-1024-M |       10
+ IF-1024-L |        1
+ IF-1120-M |        0
+ IF-1205-S |        7
+ FEST-5    |        5
+(5 rows)
+NAME               IMAGE            COMMAND                  SERVICE   CREATED              STATUS                    PORTS
+submission-api-1   submission-api   "docker-entrypoint.s…"   api       About a minute ago   Up 11 seconds (healthy)   127.0.0.1:3100->3100/tcp
+submission-db-1    postgres:17      "docker-entrypoint.s…"   db        About a minute ago   Up 11 seconds (healthy)   5432/tcp
+submission-web-1   submission-web   "/docker-entrypoint.…"   web       About a minute ago   Up 11 seconds (healthy)   127.0.0.1:8080->80/tcp

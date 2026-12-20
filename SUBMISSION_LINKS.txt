@@ -1,21 +1,23 @@
-ITTEHAD BAZAAREASE | Backend, Jira and GitHub
-Muhammad Hassan Abbas | 241809 | Air University Islamabad
-CS-301L | Fall 2026 | Individual project
+ITTEHAD BAZAAREASE | Deliverable 4
+Muhammad Hassan Abbas | 241809 | CS-301L | Fall 2026
+Air University Islamabad | Individual project
 
-Jira project
-https://students-team-veuj1ioi.atlassian.net/jira/software/projects/KAN
-Jira board (KAN board, ID 2)
-https://students-team-veuj1ioi.atlassian.net/jira/software/projects/KAN/boards/2
-Phase plan and issue list
-https://students-team-veuj1ioi.atlassian.net/issues/?jql=project%3DKAN%20ORDER%20BY%20key
-GitHub
+Source
 https://github.com/241809-tech/ittehad-bazarease
-Commit history
-https://github.com/241809-tech/ittehad-bazarease/commits/main
-Verification run
-https://github.com/241809-tech/ittehad-bazarease/actions/runs/50489232836
+Board
+https://students-team-veuj1ioi.atlassian.net/jira/software/projects/KAN/boards/2
+Container and browser verification
+https://github.com/241809-tech/ittehad-bazarease/actions/runs/50596063140
+Keyboard, camera, manual lookup and screenshots
+https://github.com/241809-tech/ittehad-bazarease/actions/runs/50596398951
+Latest builds
+https://github.com/241809-tech/ittehad-bazarease/actions
 
-Local API documentation after startup
-http://localhost:3100/docs/
-http://localhost:3100/docs/openapi.json
+Local Docker endpoints after startup
+http://localhost:8080/
+http://localhost:8080/staff
 http://localhost:3100/health
+http://localhost:3100/docs/
+
+Submit the single archive 241809_Muhammad_Hassan_Abbas_Deliverable_4.zip.
+Keep generated environment files private. Start with README.md.

@@ -54,6 +54,7 @@ jobs:
           docker compose config --quiet
           cd frontend
           npm ci --no-audit
+          npx --no-install prettier --check --single-quote --no-semi --print-width 105 src tests index.html vite.config.js
           npm test
           npm run build
       - name: Start API, verify database persistence, and restore backup
@@ -99,18 +100,7 @@ jobs:
           cd "$RUNNER_TEMP/submission"
           docker compose ps
           docker compose logs --tail 8
-          cd frontend
-          npx --no-install prettier --write --single-quote --no-semi --print-width 105 src tests index.html vite.config.js
-          node -e "const fs=require('fs'); const files=['index.html','vite.config.js',...['src','tests'].flatMap(d=>fs.readdirSync(d).map(f=>d+'/'+f))]; process.stdout.write(JSON.stringify(Object.fromEntries(files.map(f=>[f,fs.readFileSync(f,'utf8')]))))" | gzip | base64 | sed 's/^/FORMAT /'
-          if [ -d screenshots ]; then
-            for f in screenshots/*.jpg; do
-              if [ -f "$f" ]; then
-                echo "VIEW $f"
-                base64 -w 4000 "$f" | sed 's/^/PHOTO /'
-              fi
-            done
-          fi
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         if: always()
         with:
           name: browser-evidence

@@ -4,7 +4,7 @@ Open the extracted root folder in VS Code. Run the README commands in a PowerShe
 
 ## Docker Compose
 
-Run `node scripts/setup.cjs` inside backend first, then from the root use `docker compose --env-file backend/.env up --build`. The database is private to the Compose network. The API binds to 127.0.0.1 on port 3100. The default configuration uses randomly generated hexadecimal credentials. Keep that .env when reusing a database volume.
+Run `node setup.cjs` from the project root, then `docker compose up --build -d`. Open http://localhost:8080 and use /staff to sign in with owner@example.test or worker@example.test and the corresponding OWNER_PASSWORD or WORKER_PASSWORD from backend/.env. Keep the generated passwords private. The database is private to the Compose network. The API binds to 127.0.0.1 on port 3100. The default configuration uses randomly generated hexadecimal credentials. Keep that .env when reusing a database volume.
 
 Use `docker compose --env-file backend/.env ps` to check health and `docker compose --env-file backend/.env down` to stop. Preserve the named volumes.
 
@@ -22,7 +22,11 @@ npm.cmd start
 
 ## Embedded demo
 
-Leave DATABASE_URL blank and DB_MODE set to embedded. Run the README commands. The PostgreSQL files live in backend/data/pg. Run `npm.cmd start` to restart or `npm.cmd run start:dev` after source edits. Swagger UI uses the local server package if installed, otherwise a versioned CDN. The route list, OpenAPI JSON and Postman collection remain available offline. Run `npm.cmd run server:install` once for local Swagger assets.
+Leave DATABASE_URL blank and DB_MODE set to embedded. In backend run `npm.cmd ci`, `npm.cmd run setup` and `npm.cmd run demo`. The PostgreSQL files live in backend/data/pg. Run `npm.cmd start` to restart or `npm.cmd run start:dev` after source edits. Swagger UI uses the local server package if installed, otherwise a versioned CDN. The route list, OpenAPI JSON and Postman collection remain available offline. Run `npm.cmd run server:install` once for local Swagger assets.
+
+## Frontend development
+
+With the API listening at 3100, open frontend and run `npm.cmd ci`, `npm.cmd test`, `npm.cmd run build` and `npm.cmd run dev`. Vite proxies /api to the local API. VITE_API_URL can override the API base during a build. Never put secrets in Vite variables. Use the full Docker profile for the assessed demonstration.
 
 ## Local settings and verification
 
