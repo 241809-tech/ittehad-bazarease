@@ -79,7 +79,39 @@ jobs:
           mkdir "$RUNNER_TEMP/restored"
           tar xzf "$RUNNER_TEMP/images.tgz" -C "$RUNNER_TEMP/restored"
           test -n "$(ls -A "$RUNNER_TEMP/restored")"
-          dc down
+          dc down --timeout 10
           dc up --wait --wait-timeout 180
           curl -fsS http://localhost:3100/products | node -e "let p=JSON.parse(require('fs').readFileSync(0)); if(p.length!==4||!p.some(x=>x.images.length)) process.exit(1)"
-          dc down
+      - name: Check real checkout, scans, reports and layout in Chrome
+        run: |
+          cd "$RUNNER_TEMP/submission/frontend"
+          TEST_COMPOSE=isolated npm run e2e
+          cd ..
+          docker compose restart
+          docker compose up --wait --wait-timeout 180
+          docker compose ps
+          docker compose exec -T db psql -U retail -d ittehad_bazaarease -c 'select sku, quantity from products join inventory on product_id=products.id order by products.id'
+          curl -fsS http://localhost:8080/api/products/5 | node -e "const p=JSON.parse(require('fs').readFileSync(0)); if(p.quantity!==5||!p.images.length)process.exit(1); fetch('http://localhost:8080/api'+p.images[0].url).then(async r=>{if(!r.ok||(await r.arrayBuffer()).byteLength<10000)process.exit(1)})"
+      - name: Collect browser evidence and service diagnostics
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP/submission"
+          docker compose ps
+          docker compose logs --tail 8
+          cd frontend
+          if [ -d screenshots ]; then
+            for f in screenshots/home.jpg screenshots/overview.jpg screenshots/catalogue-360.jpg screenshots/checkout-768.jpg screenshots/scanned.jpg; do
+              if [ -f "$f" ]; then
+                echo "VIEW $f"
+                base64 "$f" | sed 's/^/PHOTO /'
+              fi
+            done
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-evidence
+          path: ${{ runner.temp }}/submission/frontend/screenshots
+      - name: Stop disposable stack
+        if: always()
+        run: cd "$RUNNER_TEMP/submission" && docker compose down
