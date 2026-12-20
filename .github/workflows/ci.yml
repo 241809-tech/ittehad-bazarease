@@ -1,4 +1,4 @@
-name: Retail API
+name: Ittehad full stack
 on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
@@ -45,12 +45,30 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 24
-      - run: cd backend && node scripts/setup.cjs
+      - name: Build submission ZIP and switch to a clean extraction
+        run: |
+          git archive --format=zip -o "$RUNNER_TEMP/241809_Muhammad_Hassan_Abbas_Deliverable_4.zip" HEAD
+          unzip -q "$RUNNER_TEMP/241809_Muhammad_Hassan_Abbas_Deliverable_4.zip" -d "$RUNNER_TEMP/submission"
+          cd "$RUNNER_TEMP/submission"
+          node setup.cjs
+          docker compose config --quiet
+          cd frontend
+          npm ci --no-audit
+          npm test
+          npm run build
       - name: Start API, verify database persistence, and restore backup
         run: |
           set -eu
-          dc() { docker compose --env-file backend/.env "$@"; }
-          dc up --build --wait --wait-timeout 180
+          cd "$RUNNER_TEMP/submission"
+          dc() { docker compose "$@"; }
+          dc up --build -d
+          dc up --wait --wait-timeout 180
+          dc ps
+          dc logs --tail 6
+          curl -fsS http://localhost:8080/shop | grep 'id="root"'
+          curl -fsS http://localhost:8080/api/health
+          curl -fsS http://localhost:3100/docs/ | grep Swagger
+          curl -fsS http://localhost:8080/api/products | node -e "if(JSON.parse(require('fs').readFileSync(0)).length!==4)process.exit(1)"
           curl -fsS http://localhost:3100/health
           node backend/scripts/smoke.cjs
           dc exec -T db pg_dump -U retail -Fc ittehad_bazaarease > "$RUNNER_TEMP/shop.dump"

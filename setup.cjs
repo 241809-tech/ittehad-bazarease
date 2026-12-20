@@ -1,0 +1,10 @@
+const fs=require('node:fs')
+const {parseEnv}=require('node:util')
+const {execFileSync}=require('node:child_process')
+process.chdir(__dirname)
+execFileSync(process.execPath,['scripts/setup.cjs'],{cwd:'backend',stdio:'inherit'})
+const pass=parseEnv(fs.readFileSync('backend/.env','utf8')).POSTGRES_PASSWORD
+if(!pass||pass==='GENERATE'||!/^[a-zA-Z0-9_-]{12,}$/.test(pass))throw Error('Set a unique URL-safe POSTGRES_PASSWORD in backend/.env')
+if(!fs.existsSync('.env'))fs.writeFileSync('.env','POSTGRES_PASSWORD='+pass+'\n',{flag:'wx',mode:0o600})
+if(parseEnv(fs.readFileSync('.env','utf8')).POSTGRES_PASSWORD!==pass)throw Error('The two environment files use different database passwords. Check the existing database settings.')
+console.log('Configuration ready. Use docker compose up --build -d')
