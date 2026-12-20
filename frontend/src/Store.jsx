@@ -45,7 +45,7 @@ function Shop(){
  <div className="filters"><label>Search<input type="search" placeholder="Name or SKU" value={q.q||''} onChange={e=>change('q',e.target.value)}/></label>
  {Object.entries({category:null,size:null,colour:null,stock:['Available','Sold out'],sort:['Newest','Lowest price','Highest price','Name']}).map(([key,opts])=><label key={key}>{key}<select value={q[key]||''} onChange={e=>change(key,e.target.value)}>{key!=='sort'&&<option value="">All</option>}{(opts||[...new Set(products.map(p=>p[key]))]).map(v=><option key={v}>{v}</option>)}</select></label>)}
  {['min','max'].map(k=><label key={k}>{k} PKR<input type="number" min="0" value={q[k]||''} onChange={e=>change(k,e.target.value)}/></label>)}</div>
- <div className="row"><span>{list.length} styles</span><button className="plain" onClick={()=>set({})}><SlidersHorizontal/> Reset filters</button></div>
+ <div className="row"><span>{list.length} {list.length===1?'style':'styles'}</span><button className="plain" onClick={()=>set({})}><SlidersHorizontal/> Reset filters</button></div>
  <Cards list={list.slice((page-1)*8,page*8)}/>
  {list.length>8&&<div className="row"><button disabled={page<=1} onClick={()=>change('page',page-1)}>Previous</button>Page {page}<button disabled={page*8>=list.length} onClick={()=>change('page',page+1)}>Next</button></div>}</section>
 }

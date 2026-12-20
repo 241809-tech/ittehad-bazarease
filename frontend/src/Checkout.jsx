@@ -37,7 +37,7 @@ export function Bag({checkout=false}){
  {method==='Delivery'?<><Field name="address" label="Delivery address" minLength={5} maxLength={500}/><Field optional name="delivery_notes" label="Directions (optional)" maxLength={500}/></>:<p>Collect at Dhoom Chowk, Kot Addu.</p>}
  <Field name="payment_preference" label="Payment preference" options={[{id:'Cash',name:'Cash at handover'},{id:'Manual',name:'Arrange payment with shop'}]}/>
  <p>No payment is taken online. SadaPay is unavailable.</p>
- <label className="check"><input type="checkbox" required/>I reviewed the items and online prices.</label>
+ <label className="check"><input type="checkbox" key={JSON.stringify(cart)} required/>I reviewed the items and online prices.</label>
  <button disabled={blocked||stale} className="primary">Place order</button></Form>:<button className="primary" disabled={blocked||stale} onClick={()=>go('/checkout')}>Checkout</button>}</div></div></section>
 }
 export function Tracking(){

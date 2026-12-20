@@ -5,7 +5,6 @@ import {api,sendOnce} from './api'
 import {useShop,Action,Field,Form,Grid,Status} from './shared'
 import {date,total,money} from './logic'
 export function Receipt({sale,onHandover}){
- const {user}=useShop()
  return <div className="panel receipt"><small>ITTEHAD FASHION · KOT ADDU</small><h2>Receipt #{sale.id}</h2>
  <p>{date(sale.sold_at)} · Staff #{sale.worker_id}</p>
  <Status>{sale.status}</Status> {sale.payment.payment_status} · {sale.order_id?'Order #'+sale.order_id:'Counter cash'}

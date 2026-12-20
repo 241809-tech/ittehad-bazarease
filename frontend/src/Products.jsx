@@ -1,5 +1,5 @@
 import React,{useState,useEffect} from 'react'
-import {useShop,useLoad,Action,Grid,Num,Form,Field,Wait,Status} from './shared'
+import {useShop,useLoad,Action,Grid,Num,Form,Field,Wait} from './shared'
 import {date,money,exportCSV} from './logic'
 import {api,imageURL} from './api'
 function Categories({cats}){

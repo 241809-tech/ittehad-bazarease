@@ -85,6 +85,7 @@ jobs:
       - name: Check real checkout, scans, reports and layout in Chrome
         run: |
           cd "$RUNNER_TEMP/submission/frontend"
+          node ../backend/scripts/smoke.cjs --cleanup
           TEST_COMPOSE=isolated npm run e2e
           cd ..
           docker compose restart
@@ -99,11 +100,13 @@ jobs:
           docker compose ps
           docker compose logs --tail 8
           cd frontend
+          npx --no-install prettier --write --single-quote --no-semi --print-width 105 src tests index.html vite.config.js
+          node -e "const fs=require('fs'); const files=['index.html','vite.config.js',...['src','tests'].flatMap(d=>fs.readdirSync(d).map(f=>d+'/'+f))]; process.stdout.write(JSON.stringify(Object.fromEntries(files.map(f=>[f,fs.readFileSync(f,'utf8')]))))" | gzip | base64 | sed 's/^/FORMAT /'
           if [ -d screenshots ]; then
-            for f in screenshots/home.jpg screenshots/overview.jpg screenshots/catalogue-360.jpg screenshots/checkout-768.jpg screenshots/scanned.jpg; do
+            for f in screenshots/*.jpg; do
               if [ -f "$f" ]; then
                 echo "VIEW $f"
-                base64 "$f" | sed 's/^/PHOTO /'
+                base64 -w 4000 "$f" | sed 's/^/PHOTO /'
               fi
             done
           fi

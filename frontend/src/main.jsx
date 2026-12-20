@@ -1,6 +1,6 @@
 import React,{useState,useEffect,useRef,useCallback} from 'react'
 import {createRoot} from 'react-dom/client'
-import {BrowserRouter,Routes,Route,useLocation,Link} from 'react-router-dom'
+import {BrowserRouter,Routes,Route,useLocation} from 'react-router-dom'
 import {Context,Wait} from './shared'
 import {api,catalogue,session} from './api'
 import Store from './Store'
